@@ -1735,11 +1735,34 @@
       }
     }
 
+    async function loadBookingsFromZoho() {
+      try {
+        const res = await fetch("/.netlify/functions/hotelBookings");
+        const data = await res.json();
+        if (data && data.code === 0 && Array.isArray(data.rows) && data.rows.length > 0) {
+          // Merge Zoho records with any unsynced local rows (avoid duplicates by Job_Number + Hotel_Name)
+          const merged = [...data.rows];
+          mockGridData.forEach(localRow => {
+            const exists = merged.some(z =>
+              toUpper(z.Job_Number) === toUpper(localRow.Job_Number) &&
+              toUpper(z.Hotel_Name) === toUpper(localRow.Hotel_Name)
+            );
+            if (!exists) merged.push(localRow);
+          });
+          mockGridData = merged;
+          loadGridTable();
+        }
+      } catch (err) {
+        console.warn("Bookings Zoho sync fallback to local:", err.message);
+      }
+    }
+
     document.addEventListener("DOMContentLoaded", () => {
       renderMasterDataUI();
       loadMasterDataFromZoho();
       loadPurchaseOrders();
       loadGridTable();
+      loadBookingsFromZoho();
       vendorsLoadPromise = loadVendors();
     });
 
@@ -2077,8 +2100,16 @@
       document.querySelectorAll(".grid-checkbox").forEach(cb => cb.checked = master.checked);
     }
 
-    function deleteBookingRow(idx) {
+    async function deleteBookingRow(idx) {
       if (!confirm("DELETE THIS BOOKING ROW?")) return;
+      const row = mockGridData[idx];
+      if (row && row.zoho_record_id) {
+        try {
+          await fetch(`/.netlify/functions/hotelBookings?id=${encodeURIComponent(row.zoho_record_id)}`, { method: "DELETE" });
+        } catch (err) {
+          console.warn("Failed to delete booking from Zoho:", err.message);
+        }
+      }
       mockGridData.splice(idx, 1);
       loadGridTable();
     }
@@ -3196,6 +3227,11 @@
         });
         const zData = await zRes.json();
         if (zData && zData.code === 0) {
+          const recId = zData.module_record && zData.module_record.module_record_id;
+          if (recId) {
+            newBookingRecords.forEach(r => { r.zoho_record_id = recId; });
+            saveStoredJSON(STORAGE_KEYS.gridData, mockGridData);
+          }
           zohoSavedMsg = "\n✅ SYNCED TO ZOHO BOOKS (HOTEL BOOKING ENTRY)!";
         } else {
           zohoSavedMsg = `\n⚠️ ZOHO SYNC NOTE: ${zData.message || "SAVED LOCALLY"}`;
