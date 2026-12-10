@@ -1,0 +1,3510 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hotel Booking & Purchase Order System — PW Holdings</title>
+  <meta name="description"
+    content="Hotel Booking System with complete Purchase Orders CRUD, Bulk Generation, and Email PDF Dispatch powered by Zoho Books.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+    rel="stylesheet">
+
+  <style>
+    /* ==========================================================================
+       DESIGN TOKENS & CORE STYLES
+       ========================================================================== */
+    :root {
+      --bg-deep: #080d1a;
+      --bg-card: rgba(255, 255, 255, 0.04);
+      --bg-card-hover: rgba(255, 255, 255, 0.08);
+      --border: rgba(255, 255, 255, 0.08);
+      --border-hover: rgba(255, 255, 255, 0.18);
+
+      --blue: #00b4d8;
+      --blue-dark: #0096c7;
+      --gold: #f0a500;
+      --green: #00c896;
+      --red: #ff6b6b;
+      --purple: #a855f7;
+
+      --text-main: #f0f4ff;
+      --text-sub: #94a3c0;
+      --text-muted: #5a6a85;
+
+      --radius: 14px;
+      --radius-sm: 8px;
+      --transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg-deep);
+      color: var(--text-main);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      top: -20%;
+      left: -15%;
+      width: 60%;
+      height: 60%;
+      background: radial-gradient(ellipse, rgba(0, 180, 216, 0.08) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    body::after {
+      content: '';
+      position: fixed;
+      bottom: -20%;
+      right: -10%;
+      width: 50%;
+      height: 50%;
+      background: radial-gradient(ellipse, rgba(240, 165, 0, 0.06) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    /* NAV BAR */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 32px;
+      height: 66px;
+      background: rgba(8, 13, 26, 0.9);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--blue), var(--purple));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      color: #fff;
+      font-size: 18px;
+    }
+
+    .brand-title {
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+    }
+
+    .brand-title span {
+      color: var(--blue);
+    }
+
+    .nav-tabs {
+      display: flex;
+      gap: 6px;
+    }
+
+    .nav-btn {
+      padding: 8px 18px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-sub);
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .nav-btn:hover, .nav-btn.active {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-main);
+    }
+
+    .nav-btn.active {
+      background: rgba(0, 180, 216, 0.15);
+      color: var(--blue);
+    }
+
+    .nav-status {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--text-muted);
+      background: var(--bg-card);
+      padding: 6px 14px;
+      border-radius: 20px;
+      border: 1px solid var(--border);
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 8px var(--green);
+    }
+
+    /* APP CONTAINER */
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 32px;
+    }
+
+    .page {
+      display: none;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .page.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* STATS GRID */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 20px;
+      margin-bottom: 28px;
+    }
+
+    .stat-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 24px;
+      position: relative;
+      overflow: hidden;
+      transition: var(--transition);
+    }
+
+    .stat-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+    }
+
+    .stat-card.blue::before { background: linear-gradient(90deg, var(--blue), var(--purple)); }
+    .stat-card.green::before { background: linear-gradient(90deg, var(--green), #2ec4b6); }
+    .stat-card.gold::before { background: linear-gradient(90deg, var(--gold), #ff9f1c); }
+    .stat-card.purple::before { background: linear-gradient(90deg, var(--purple), var(--blue)); }
+
+    .stat-card:hover {
+      background: var(--bg-card-hover);
+      transform: translateY(-2px);
+    }
+
+    .stat-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      margin-bottom: 6px;
+    }
+
+    .stat-val {
+      font-size: 32px;
+      font-weight: 800;
+      color: var(--text-main);
+      letter-spacing: -1px;
+    }
+
+    .stat-val.blue { color: var(--blue); }
+    .stat-val.green { color: var(--green); }
+    .stat-val.gold { color: var(--gold); }
+
+    /* TABLE SECTION */
+    .table-section {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    .table-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px 24px;
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .table-topbar h2 {
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .actions-bar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .input-search {
+      padding: 9px 16px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--text-main);
+      font-size: 13px;
+      outline: none;
+      width: 260px;
+      transition: var(--transition);
+    }
+
+    .input-search:focus {
+      border-color: var(--blue);
+      background: rgba(0, 180, 216, 0.06);
+    }
+
+    .btn-primary {
+      padding: 9px 20px;
+      background: linear-gradient(135deg, var(--blue), var(--blue-dark));
+      border: none;
+      border-radius: var(--radius-sm);
+      color: #fff;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: var(--transition);
+    }
+
+    .btn-primary:hover {
+      box-shadow: 0 4px 20px rgba(0, 180, 216, 0.4);
+      transform: translateY(-1px);
+    }
+
+    .btn-gold {
+      padding: 9px 20px;
+      background: linear-gradient(135deg, var(--gold), #d48800);
+      border: none;
+      border-radius: var(--radius-sm);
+      color: #fff;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: var(--transition);
+    }
+
+    .btn-gold:hover {
+      box-shadow: 0 4px 20px rgba(240, 165, 0, 0.4);
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      padding: 9px 16px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--text-sub);
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.12);
+      color: var(--text-main);
+    }
+
+    .tbl-scroll {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      min-width: 900px;
+    }
+
+    thead th {
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--text-sub);
+      font-weight: 600;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      padding: 14px 18px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+
+    tbody tr {
+      border-bottom: 1px solid var(--border);
+      transition: background 0.15s;
+    }
+
+    tbody tr:hover {
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    td {
+      padding: 14px 18px;
+      color: var(--text-main);
+      white-space: nowrap;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 100px;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: capitalize;
+    }
+
+    .badge.issued, .badge.open, .badge.sent {
+      background: rgba(0, 200, 150, 0.12);
+      color: var(--green);
+    }
+
+    .badge.draft {
+      background: rgba(240, 165, 0, 0.12);
+      color: var(--gold);
+    }
+
+    .badge.closed {
+      background: rgba(148, 163, 192, 0.12);
+      color: var(--text-sub);
+    }
+
+    .action-btn {
+      padding: 5px 10px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-sub);
+      cursor: pointer;
+      transition: var(--transition);
+      margin-right: 4px;
+    }
+
+    .action-btn:hover {
+      background: rgba(0, 180, 216, 0.15);
+      color: var(--blue);
+      border-color: var(--blue);
+    }
+
+    .action-btn.delete:hover {
+      background: rgba(255, 107, 107, 0.15);
+      color: var(--red);
+      border-color: var(--red);
+    }
+
+    /* MODALS */
+    .modal-overlay {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(4, 8, 16, 0.8);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      padding: 20px;
+    }
+
+    .modal-overlay.active {
+      display: flex;
+    }
+
+    .modal {
+      background: #0d1527;
+      border: 1px solid var(--border-hover);
+      border-radius: 16px;
+      width: 100%;
+      max-width: 800px;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+      animation: modalSlide 0.25s ease-out;
+    }
+
+    @keyframes modalSlide {
+      from { opacity: 0; transform: scale(0.95) translateY(-10px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .modal-header {
+      padding: 20px 28px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-header h3 {
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .modal-close {
+      font-size: 24px;
+      color: var(--text-muted);
+      cursor: pointer;
+      background: none;
+      border: none;
+      line-height: 1;
+    }
+
+    .modal-close:hover {
+      color: var(--red);
+    }
+
+    .modal-body {
+      padding: 28px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      margin-bottom: 20px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-group.full {
+      grid-column: span 2;
+    }
+
+    label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-sub);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    input, select, textarea {
+      padding: 10px 14px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--text-main);
+      font-size: 13px;
+      font-family: inherit;
+      outline: none;
+      transition: var(--transition);
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--blue);
+      background: rgba(0, 180, 216, 0.08);
+    }
+
+    select option {
+      background: #0d1527;
+      color: #f0f4ff;
+      padding: 10px;
+    }
+
+    .modal-footer {
+      padding: 20px 28px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 12px;
+    }
+
+    .line-items-title {
+      font-size: 13px;
+      font-weight: 700;
+      margin: 18px 0 10px;
+      color: var(--blue);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .items-table {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      margin-bottom: 16px;
+    }
+
+    .items-table th {
+      font-size: 10px;
+      padding: 8px 10px;
+    }
+
+    .items-table td {
+      padding: 8px 10px;
+    }
+
+    .items-table input,
+    .items-table select {
+      width: 100%;
+      padding: 6px 8px;
+      font-size: 12px;
+      font-family: 'Inter', sans-serif;
+    }
+
+    /* UNIFORM FONT, SIZE & UPPERCASE ENFORCEMENT */
+    body, button, input, select, textarea, table, th, td {
+      font-family: 'Inter', sans-serif;
+    }
+
+    input[type="text"],
+    textarea,
+    select {
+      text-transform: uppercase;
+    }
+
+    input[type="email"],
+    .no-uppercase {
+      text-transform: none !important;
+    }
+
+    .input-with-add {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .input-with-add select {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .btn-mini-add {
+      padding: 8px 11px;
+      background: rgba(0, 180, 216, 0.15);
+      border: 1px solid rgba(0, 180, 216, 0.35);
+      border-radius: var(--radius-sm);
+      color: var(--blue);
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      line-height: 1;
+      flex-shrink: 0;
+      transition: var(--transition);
+    }
+
+    .btn-mini-add:hover {
+      background: var(--blue);
+      color: #fff;
+    }
+
+    .sub-panel {
+      background: rgba(255, 255, 255, 0.025);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+      margin-bottom: 16px;
+    }
+
+    .sub-panel-title {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--blue);
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .status-banner {
+      padding: 9px 14px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      text-align: center;
+      margin-bottom: 12px;
+      text-transform: uppercase;
+    }
+
+    .status-banner.ok {
+      background: rgba(0, 200, 150, 0.14);
+      border: 1px solid rgba(0, 200, 150, 0.4);
+      color: var(--green);
+    }
+
+    .status-banner.err {
+      background: rgba(255, 107, 107, 0.14);
+      border: 1px solid rgba(255, 107, 107, 0.45);
+      color: var(--red);
+    }
+
+    .status-banner.warn {
+      background: rgba(240, 165, 0, 0.14);
+      border: 1px solid rgba(240, 165, 0, 0.45);
+      color: var(--gold);
+    }
+
+    .rate-locked {
+      opacity: 0.45;
+      cursor: not-allowed !important;
+      background: rgba(255, 107, 107, 0.06) !important;
+      border-color: rgba(255, 107, 107, 0.25) !important;
+    }
+
+    .master-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 20px;
+      margin-top: 20px;
+    }
+
+    .master-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+
+    .master-card h3 {
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 12px;
+      color: var(--blue);
+      text-transform: uppercase;
+    }
+
+    .tag-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .tag-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+
+    .tag-pill button {
+      background: none;
+      border: none;
+      color: var(--red);
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    /* RESERVATION VOUCHER PAPER (PRINT & PREVIEW) */
+    .voucher-paper {
+      background: #ffffff;
+      color: #111827;
+      padding: 28px 32px;
+      border-radius: 6px;
+      border: 2px solid #111827;
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 12px;
+      line-height: 1.45;
+      max-width: 820px;
+      margin: 0 auto;
+    }
+
+    .voucher-header {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr 1.2fr;
+      align-items: start;
+      gap: 12px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid #111827;
+    }
+
+    .voucher-brand-name {
+      font-size: 22px;
+      font-weight: 900;
+      color: #1e2a78;
+      letter-spacing: -0.5px;
+    }
+
+    .voucher-title {
+      text-align: center;
+      font-size: 17px;
+      font-weight: 800;
+      text-transform: uppercase;
+      padding-top: 6px;
+    }
+
+    .voucher-company-addr {
+      font-size: 10px;
+      text-align: left;
+      line-height: 1.35;
+    }
+
+    .voucher-meta-bar {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 0;
+      border-bottom: 1.5px solid #111827;
+      font-weight: 700;
+      font-size: 12px;
+    }
+
+    .voucher-info-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px 24px;
+      padding: 10px 0;
+      font-size: 12px;
+    }
+
+    .voucher-info-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .voucher-info-label {
+      font-weight: 700;
+      min-width: 125px;
+    }
+
+    .voucher-table {
+      width: 100%;
+      table-layout: fixed;
+      border-collapse: collapse;
+      margin: 10px 0 12px;
+      min-width: 0 !important;
+      font-size: 12px;
+    }
+
+    .voucher-table th,
+    .voucher-table td {
+      border: 1.5px solid #111827;
+      padding: 7px 10px;
+      color: #111827;
+      text-align: left;
+      white-space: normal;
+      word-wrap: break-word;
+      overflow-wrap: break-word;
+    }
+
+    .voucher-table th {
+      background: #f3f4f6;
+      font-weight: 700;
+      text-transform: none;
+      font-size: 12px;
+      text-align: center;
+    }
+
+    .voucher-mid-grid {
+      display: grid;
+      grid-template-columns: 1.45fr 1fr;
+      gap: 16px;
+      align-items: start;
+      margin-bottom: 10px;
+    }
+
+    .voucher-charges-list {
+      font-size: 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .voucher-charge-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .voucher-checkbox {
+      display: inline-block;
+      width: 13px;
+      height: 13px;
+      border: 1.5px solid #111827;
+      text-align: center;
+      line-height: 11px;
+      font-size: 10px;
+      font-weight: 700;
+    }
+
+    .voucher-guide-box {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 0 !important;
+      font-size: 10px;
+      margin-bottom: 8px;
+    }
+
+    .voucher-guide-box th,
+    .voucher-guide-box td {
+      border: 1px solid #111827;
+      padding: 3px 6px;
+      color: #111827;
+      text-align: center;
+    }
+
+    .voucher-totals-box {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 0 !important;
+      font-size: 11.5px;
+    }
+
+    .voucher-totals-box td {
+      border: 1.5px solid #111827;
+      padding: 5px 10px;
+      color: #111827;
+    }
+
+    .voucher-remarks-box {
+      border-top: 1.5px solid #111827;
+      border-bottom: 1.5px solid #111827;
+      padding: 10px 0;
+      min-height: 68px;
+      margin-bottom: 8px;
+      font-size: 11.5px;
+    }
+
+    .voucher-billing-box {
+      border-bottom: 1.5px solid #111827;
+      padding-bottom: 10px;
+      margin-bottom: 10px;
+      font-size: 11.5px;
+    }
+
+    .voucher-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      font-size: 11px;
+      margin-top: 12px;
+      padding-top: 8px;
+      border-top: 1px solid #d1d5db;
+    }
+
+    @media print {
+      body * {
+        visibility: hidden !important;
+      }
+      #voucherModal,
+      #voucherModal .modal,
+      #voucherPrintArea,
+      #voucherPrintArea * {
+        visibility: visible !important;
+      }
+      #voucherModal {
+        position: absolute !important;
+        left: 0;
+        top: 0;
+        width: 100%;
+        background: #fff !important;
+        padding: 0 !important;
+      }
+      #voucherModal .modal {
+        box-shadow: none !important;
+        border: none !important;
+        background: #fff !important;
+        max-width: 100% !important;
+        width: 100% !important;
+        max-height: none !important;
+      }
+      #voucherModal .modal-header,
+      #voucherModal .modal-footer {
+        display: none !important;
+      }
+      .voucher-paper {
+        border: 2px solid #000 !important;
+        box-shadow: none !important;
+        margin: 0 !important;
+        max-width: 100% !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- NAVBAR -->
+  <nav class="navbar">
+    <div class="brand">
+      <div class="brand-icon">PW</div>
+      <div class="brand-title">Hotel Booking &amp; <span>PO Hub</span></div>
+    </div>
+    <div class="nav-tabs">
+      <button class="nav-btn active" onclick="switchTab('po-hub', this)">Purchase Orders</button>
+      <button class="nav-btn" onclick="switchTab('hotel-grid', this)">Hotel Bookings Grid</button>
+      <button class="nav-btn" onclick="switchTab('vendors', this)">Hotels &amp; Vendors</button>
+      <button class="nav-btn" onclick="switchTab('master-data', this)">Master Data</button>
+    </div>
+    <div class="nav-status">
+      <div class="status-dot" id="statusDot"></div>
+      <span id="orgLabel">Zoho Org: 918798701</span>
+      <button class="btn-primary" style="font-size: 11px; padding: 4px 12px; margin-left: 6px;" onclick="window.open('/.netlify/functions/oauthStart', '_blank')">🔑 Authorize Zoho</button>
+    </div>
+  </nav>
+
+  <div class="container">
+
+    <!-- PAGE 1: PURCHASE ORDERS HUB -->
+    <div class="page active" id="page-po-hub">
+      <div class="stats-grid">
+        <div class="stat-card blue">
+          <div class="stat-label">Total Purchase Orders</div>
+          <div class="stat-val blue" id="statTotalPO">—</div>
+        </div>
+        <div class="stat-card green">
+          <div class="stat-label">Issued / Open POs</div>
+          <div class="stat-val green" id="statIssuedPO">—</div>
+        </div>
+        <div class="stat-card gold">
+          <div class="stat-label">Draft POs</div>
+          <div class="stat-val gold" id="statDraftPO">—</div>
+        </div>
+        <div class="stat-card purple">
+          <div class="stat-label">Total Purchase Amount</div>
+          <div class="stat-val" id="statTotalAmount" style="font-size: 24px;">$0.00</div>
+        </div>
+      </div>
+
+      <div class="table-section">
+        <div class="table-topbar">
+          <h2>Purchase Orders Management (CRUD)</h2>
+          <div class="actions-bar">
+            <input type="text" class="input-search" id="searchPO" placeholder="Search PO # or Vendor..." onkeyup="filterPOTable()">
+            <select class="input-search" id="filterStatus" style="width: 140px;" onchange="loadPurchaseOrders()">
+              <option value="all">All Statuses</option>
+              <option value="issued">Issued / Open</option>
+              <option value="draft">Draft</option>
+            </select>
+            <button class="btn-primary" onclick="openCreatePOModal()">+ New Purchase Order</button>
+          </div>
+        </div>
+
+        <div class="tbl-scroll">
+          <table id="poTable">
+            <thead>
+              <tr>
+                <th>PO Number</th>
+                <th>Vendor / Hotel Name</th>
+                <th>Date</th>
+                <th>Job Reference</th>
+                <th>Total USD</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="poTableBody">
+              <tr>
+                <td colspan="7" style="text-align: center; color: var(--text-muted); padding: 40px;">Loading Purchase Orders...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- PAGE 2: HOTEL BOOKINGS GRID -->
+    <div class="page" id="page-hotel-grid">
+      <div class="table-section">
+        <div class="table-topbar">
+          <div>
+            <h2>Hotel Booking Grid &amp; Bulk PO Generation</h2>
+            <p style="font-size: 12px; color: var(--text-sub); margin-top: 4px;">Select booking records to Preview Voucher, Edit, or Generate PO (Bulk). Dates are in DD/MM/YYYY format.</p>
+          </div>
+          <div class="actions-bar">
+            <button class="btn-primary" onclick="openCreateBookingModal()">+ New Booking Entry</button>
+            <button class="btn-gold" onclick="generateSelectedBulkPO()">⚡ Generate PO (Bulk)</button>
+          </div>
+        </div>
+
+        <div class="tbl-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th style="width: 40px;"><input type="checkbox" id="selectAllGrid" onchange="toggleSelectAllGrid(this)"></th>
+                <th>Job Number</th>
+                <th>Client Name</th>
+                <th>Market</th>
+                <th>Agent</th>
+                <th>Pax</th>
+                <th>Vehicle</th>
+                <th>Hotel Name</th>
+                <th>From Date</th>
+                <th>To Date</th>
+                <th>Nights</th>
+                <th>Meal</th>
+                <th>Room Category</th>
+                <th>Single</th>
+                <th>Single $</th>
+                <th>Double</th>
+                <th>Double $</th>
+                <th>Triple</th>
+                <th>Triple $</th>
+                <th>Guide $</th>
+                <th>Total $</th>
+                <th>Confirmed by</th>
+                <th>Confirmed to</th>
+                <th>Confirmed Date</th>
+                <th>Remark</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="gridTableBody">
+              <!-- Mock / Live grid rows -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- PAGE 3: HOTELS & VENDORS REGISTRY -->
+    <div class="page" id="page-vendors">
+      <div class="table-section">
+        <div class="table-topbar">
+          <div>
+            <h2>Hotels &amp; Vendors Registry</h2>
+            <p style="font-size: 12px; color: var(--text-sub); margin-top: 4px;">Create and manage registered Hotels &amp; Vendors synced with Zoho Books.</p>
+          </div>
+          <div class="actions-bar">
+            <input type="text" class="input-search" id="newVendorName" placeholder="HOTEL / VENDOR NAME" style="width: 220px;">
+            <input type="email" class="input-search no-uppercase" id="newVendorEmail" placeholder="reservations@hotel.com" style="width: 220px;">
+            <button class="btn-primary" onclick="addMasterVendor()">+ Add Hotel / Vendor</button>
+          </div>
+        </div>
+        <div class="tbl-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Hotel / Vendor Name</th>
+                <th>Email Address</th>
+                <th>Contact ID</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="vendorsTableBody">
+              <tr>
+                <td colspan="4" style="text-align: center; color: var(--text-muted); padding: 40px;">Loading Hotels &amp; Vendors...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- PAGE 4: MASTER DATA (CLIENTS, MARKETS, AGENTS, ROOM CATEGORIES) -->
+    <div class="page" id="page-master-data">
+      <div class="table-section" style="padding: 20px 24px;">
+        <div class="table-topbar" style="padding: 0 0 18px 0; border-bottom: 1px solid var(--border);">
+          <div>
+            <h2>Master Data Management</h2>
+            <p style="font-size: 12px; color: var(--text-sub); margin-top: 4px;">Create and manage Clients, Job Markets, Agents, and Room Categories.</p>
+          </div>
+        </div>
+
+        <div class="master-grid">
+          <!-- CLIENTS -->
+          <div class="master-card">
+            <h3>Clients</h3>
+            <div class="input-with-add">
+              <input type="text" id="newClientInput" placeholder="NEW CLIENT NAME (E.G. MISS KATY)" style="flex:1;">
+              <button type="button" class="btn-primary" onclick="addMasterClient()">+ Add</button>
+            </div>
+            <div class="tag-list" id="masterClientsList"></div>
+          </div>
+
+          <!-- JOB MARKETS -->
+          <div class="master-card">
+            <h3>Job Markets</h3>
+            <div class="input-with-add">
+              <input type="text" id="newMarketInput" placeholder="NEW MARKET CODE (E.G. UK, TP, DE)" style="flex:1;">
+              <button type="button" class="btn-primary" onclick="addMasterMarket()">+ Add</button>
+            </div>
+            <div class="tag-list" id="masterMarketsList"></div>
+          </div>
+
+          <!-- AGENTS -->
+          <div class="master-card">
+            <h3>Agents (By Market)</h3>
+            <div style="display:flex; gap:8px; margin-bottom:8px;">
+              <select id="newAgentMarketSelect" style="width:120px;"></select>
+              <input type="text" id="newAgentInput" placeholder="NEW AGENT NAME" style="flex:1;">
+              <button type="button" class="btn-primary" onclick="addMasterAgent()">+ Add</button>
+            </div>
+            <div class="tag-list" id="masterAgentsList"></div>
+          </div>
+
+          <!-- ROOM CATEGORIES -->
+          <div class="master-card">
+            <h3>Room Categories</h3>
+            <div class="input-with-add">
+              <input type="text" id="newCategoryInput" placeholder="NEW CATEGORY (E.G. DELUXE, SUITE)" style="flex:1;">
+              <button type="button" class="btn-primary" onclick="addMasterRoomCategory()">+ Add</button>
+            </div>
+            <div class="tag-list" id="masterCategoriesList"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- MODAL: CREATE / EDIT PURCHASE ORDER -->
+  <div class="modal-overlay" id="poModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="poModalTitle">Create Purchase Order</h3>
+        <button class="modal-close" onclick="closePOModal()">×</button>
+      </div>
+      <div class="modal-body">
+        <form id="poForm" onsubmit="savePurchaseOrder(event)">
+          <input type="hidden" id="poId">
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Vendor / Hotel Name *</label>
+              <input type="text" id="poVendorName" required placeholder="e.g. Shangri-La Hotel Colombo">
+            </div>
+            <div class="form-group">
+              <label>Job Reference #</label>
+              <input type="text" id="poRefNo" placeholder="e.g. 00045">
+            </div>
+            <div class="form-group">
+              <label>PO Date</label>
+              <input type="date" id="poDate">
+            </div>
+            <div class="form-group">
+              <label>Delivery / Check-in Date</label>
+              <input type="date" id="poDeliveryDate">
+            </div>
+            <div class="form-group full">
+              <label>Notes &amp; Confirmation Remarks</label>
+              <textarea id="poNotes" rows="3" placeholder="Confirmed by whom... Confirmed to whom... Remark..."></textarea>
+            </div>
+          </div>
+
+          <div class="line-items-title">
+            <span>Line Items (Rooms &amp; Accommodation)</span>
+            <button type="button" class="btn-secondary" style="font-size: 11px; padding: 4px 10px;" onclick="addRoomLineItem()">+ Add Room Line</button>
+          </div>
+
+          <table class="items-table">
+            <thead>
+              <tr>
+                <th>Description</th>
+                <th style="width: 80px;">Qty</th>
+                <th style="width: 110px;">Rate (USD)</th>
+                <th style="width: 110px;">Total (USD)</th>
+                <th style="width: 40px;"></th>
+              </tr>
+            </thead>
+            <tbody id="poLineItemsBody">
+              <!-- Dynamically built -->
+            </tbody>
+          </table>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-secondary" onclick="closePOModal()">Cancel</button>
+        <button type="submit" form="poForm" class="btn-primary">Save Purchase Order</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: EMAIL PO PDF -->
+  <div class="modal-overlay" id="emailModal">
+    <div class="modal" style="max-width: 550px;">
+      <div class="modal-header">
+        <h3>Email Purchase Order PDF</h3>
+        <button class="modal-close" onclick="closeEmailModal()">×</button>
+      </div>
+      <div class="modal-body">
+        <form id="emailForm" onsubmit="sendPOEmailSubmit(event)">
+          <input type="hidden" id="emailPoId">
+          <input type="hidden" id="emailPoNumber">
+          <div class="form-group" style="margin-bottom: 14px;">
+            <label>Recipient Email Address *</label>
+            <input type="email" id="emailTo" required placeholder="reservations@hotel.com">
+          </div>
+          <div class="form-group" style="margin-bottom: 14px;">
+            <label>Subject</label>
+            <input type="text" id="emailSubject">
+          </div>
+          <div class="form-group">
+            <label>Message Body</label>
+            <textarea id="emailBody" rows="5"></textarea>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-secondary" onclick="closeEmailModal()">Cancel</button>
+        <button type="submit" form="emailForm" class="btn-primary">✉️ Send Email with PDF</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: CREATE / EDIT HOTEL BOOKING ENTRY -->
+  <div class="modal-overlay" id="bookingModal">
+    <div class="modal" style="max-width: 1480px; width: 96vw;">
+      <div class="modal-header">
+        <h3 id="bookingModalTitle">New Hotel Booking Entry</h3>
+        <button class="modal-close" onclick="closeBookingModal()">×</button>
+      </div>
+      <div class="modal-body">
+        <form id="bookingForm" onsubmit="saveBookingSubmit(event)">
+          <input type="hidden" id="bkId">
+          <input type="hidden" id="bkEditIndices">
+
+          <div class="form-grid" style="grid-template-columns: repeat(4, 1fr);">
+            <div class="form-group">
+              <label>Job Number *</label>
+              <input type="text" id="bkJobNumber" readonly style="background: rgba(0, 180, 216, 0.1); color: var(--blue); font-weight: 700;" placeholder="00103">
+            </div>
+            <div class="form-group">
+              <label>Client Name *</label>
+              <div class="input-with-add">
+                <select id="bkClientName" required></select>
+                <button type="button" class="btn-mini-add" title="Add New Client" onclick="quickAddMasterItem('client')">+</button>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Job Market *</label>
+              <div class="input-with-add">
+                <select id="bkJobMarket" required onchange="onJobMarketChange(this.value)"></select>
+                <button type="button" class="btn-mini-add" title="Add New Job Market" onclick="quickAddMasterItem('market')">+</button>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Agent Name *</label>
+              <div class="input-with-add">
+                <select id="bkAgentName" required></select>
+                <button type="button" class="btn-mini-add" title="Add New Agent" onclick="quickAddMasterItem('agent')">+</button>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>Pax Count * (Adults / Children)</label>
+              <div style="display:flex; gap:6px;">
+                <input type="number" id="bkPax" value="2" min="1" required style="flex:1;" oninput="onPaxCountChange()" title="Total Pax">
+                <input type="number" id="bkAdults" value="2" min="0" style="width:70px;" title="Adults" placeholder="ADL">
+                <input type="number" id="bkChildren" value="0" min="0" style="width:70px;" title="Children" placeholder="CHD">
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Tour Guide <span id="guideReqTag" style="color:var(--red); font-size:10px; display:none;">(REQUIRED FOR PAX &gt; 7)</span></label>
+              <input type="text" id="bkGuide" placeholder="ENTER TOUR GUIDE NAME" oninput="validateBookingLive()">
+            </div>
+            <div class="form-group">
+              <label>Arrival Date * <span id="bkCheckInDisplay" style="color:var(--blue); font-weight:600;"></span></label>
+              <input type="date" id="bkCheckIn" required onchange="handleMainDateChange('in')">
+            </div>
+            <div class="form-group">
+              <label>Departure Date * <span id="bkCheckOutDisplay" style="color:var(--blue); font-weight:600;"></span></label>
+              <input type="date" id="bkCheckOut" required onchange="handleMainDateChange('out')">
+            </div>
+          </div>
+
+          <!-- MASTER ROOM BREAKDOWN & MEAL PLAN -->
+          <div class="sub-panel">
+            <div class="sub-panel-title">
+              <span>🛏️ Master Room Breakdown &amp; Meal Plan (Auto-syncs across all Hotel Segments)</span>
+              <div id="paxCapacityBadge" class="badge issued" style="font-size:11px;">CAPACITY: 0 / PAX: 2</div>
+            </div>
+            <div id="masterAllocationBanner" class="status-banner ok">CAPACITY MATCHED: 2 SEATS = 2 PAX</div>
+            <div class="form-grid" style="grid-template-columns: repeat(4, 1fr); margin-bottom: 0;">
+              <div class="form-group">
+                <label>Master Meal Plan *</label>
+                <select id="bkMasterMeal" onchange="syncMasterToAllRows()">
+                  <option value="BB">BB (BED &amp; BREAKFAST)</option>
+                  <option value="HB" selected>HB (HALF BOARD)</option>
+                  <option value="FB">FB (FULL BOARD)</option>
+                  <option value="RO">RO (ROOM ONLY)</option>
+                  <option value="AO">AO (ALL INCLUSIVE)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Single Rooms (1 Bed)</label>
+                <input type="number" id="bkMasterSingle" value="0" min="0" oninput="syncMasterToAllRows()">
+              </div>
+              <div class="form-group">
+                <label>Double / Twin Rooms (2 Beds)</label>
+                <input type="number" id="bkMasterDouble" value="1" min="0" oninput="syncMasterToAllRows()">
+              </div>
+              <div class="form-group">
+                <label>Triple Rooms (3 Beds)</label>
+                <input type="number" id="bkMasterTriple" value="0" min="0" oninput="syncMasterToAllRows()">
+              </div>
+            </div>
+          </div>
+
+          <!-- VEHICLE ALLOCATION -->
+          <div class="sub-panel">
+            <div class="sub-panel-title">
+              <span>🚐 Vehicle Allocation <span id="vehicleSuggestLabel" style="color:var(--text-sub);">(AUTO-SUGGESTED FOR 2 PAX: CAR)</span></span>
+            </div>
+            <div class="form-grid" style="grid-template-columns: 1.5fr 0.8fr 1.2fr; margin-bottom: 0;">
+              <div class="form-group">
+                <label>Vehicle Type *</label>
+                <select id="bkVehicleType" onchange="onVehicleTypeChange()">
+                  <option value="CAR">CAR (MAX 2 PAX)</option>
+                  <option value="FLAT VAN">FLAT VAN (MAX 6 PAX)</option>
+                  <option value="HUGH VAN">HUGH VAN (MAX 10 PAX)</option>
+                  <option value="MINI COACH">MINI COACH (MAX 20 PAX)</option>
+                  <option value="33 SEATER">33 SEATER (MAX 33 PAX)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Vehicle Count</label>
+                <input type="number" id="bkVehicleCount" value="1" min="1" oninput="updateVehicleStatus()">
+              </div>
+              <div class="form-group">
+                <label>Vehicle Capacity Status</label>
+                <div id="vehicleCapacityStatus" class="status-banner ok" style="margin-bottom:0; padding:10px 12px;">✅ CAR ×1 = 2 SEATS / 2 PAX</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- DEPARTURE MISMATCH WARNING & COMMENT -->
+          <div id="departureMismatchBox" class="sub-panel" style="display:none; border-color: rgba(240, 165, 0, 0.6); background: rgba(240, 165, 0, 0.08);">
+            <div class="sub-panel-title" style="color: var(--gold); margin-bottom: 6px;">
+              <span>⚠️ Hotel Departure Does Not Reach Client's Overall Departure Date</span>
+            </div>
+            <p id="departureMismatchText" style="font-size: 12px; color: var(--gold); margin-bottom: 8px;"></p>
+            <div class="form-group">
+              <label>Departure Mismatch Comment / Reason *</label>
+              <textarea id="bkDepartureMismatchComment" rows="2" placeholder="EXPLAIN WHY HOTEL DEPARTURE IS EARLIER THAN CLIENT OVERALL DEPARTURE..."></textarea>
+            </div>
+          </div>
+
+          <div id="bookingAlertBox" style="margin-bottom: 16px; display:none; padding: 12px 16px; border-radius: 8px; font-size: 12px; font-weight: 700; background:rgba(255,107,107,0.15); color:var(--red); border:1px solid var(--red);"></div>
+
+          <div class="line-items-title">
+            <span>Hotel Segments &amp; Room Allocations</span>
+            <div style="display:flex; gap:8px;">
+              <button type="button" class="btn-secondary" style="font-size: 11px; padding: 5px 12px;" onclick="quickAddMasterItem('hotel')">+ New Hotel</button>
+              <button type="button" class="btn-secondary" style="font-size: 11px; padding: 5px 12px;" onclick="quickAddMasterItem('category')">+ New Room Category</button>
+              <button type="button" id="addHotelSegmentBtn" class="btn-secondary" style="font-size: 11px; padding: 5px 12px;" onclick="addHotelRowWithDefaults()">+ Add Hotel Segment Row</button>
+            </div>
+          </div>
+
+          <div class="tbl-scroll" style="margin-bottom: 16px;">
+            <table class="items-table" style="min-width: 2050px;">
+              <thead>
+                <tr>
+                  <th style="min-width: 220px;">Hotel Name</th>
+                  <th style="width: 135px;">From Date</th>
+                  <th style="width: 135px;">To Date</th>
+                  <th style="width: 60px;">Nights</th>
+                  <th style="width: 80px;">Meal</th>
+                  <th style="min-width: 155px;">Room Category *</th>
+                  <th style="width: 65px;">Single</th>
+                  <th style="width: 90px;">Single $</th>
+                  <th style="width: 65px;">Double</th>
+                  <th style="width: 90px;">Double $</th>
+                  <th style="width: 65px;">Triple</th>
+                  <th style="width: 90px;">Triple $</th>
+                  <th style="width: 90px;">Guide $</th>
+                  <th style="width: 110px;">Total $</th>
+                  <th style="width: 150px;">Confirmed by whom</th>
+                  <th style="width: 150px;">Confirmed to whom</th>
+                  <th style="width: 130px;">Confirmed Date</th>
+                  <th style="width: 35px;"></th>
+                </tr>
+              </thead>
+              <tbody id="hotelSubFormBody">
+                <!-- Dynamically built rows -->
+              </tbody>
+            </table>
+          </div>
+
+          <div style="display:flex; justify-content:space-between; align-items:center; background:rgba(255,255,255,0.03); padding:14px 20px; border-radius:10px; border:1px solid var(--border);">
+            <div style="font-size:12px; color:var(--text-sub);">
+              💡 <em>Changing a hotel's To Date auto-updates the next hotel's From Date. Rates require a Room Category first.</em>
+            </div>
+            <div style="display:flex; align-items:center; gap:10px;">
+              <span style="font-size:12px; font-weight:700; color:var(--text-sub);">GRAND TOTAL USD:</span>
+              <input type="number" id="bkGrandTotal" value="0.00" step="0.01" readonly style="font-size:16px; font-weight:800; color:var(--gold); width:140px; text-align:right;">
+            </div>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-secondary" onclick="closeBookingModal()">Cancel</button>
+        <button type="submit" form="bookingForm" id="saveBookingBtn" class="btn-primary">Save Hotel Booking</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: RESERVATION VOUCHER PREVIEW & EMAIL -->
+  <div class="modal-overlay" id="voucherModal">
+    <div class="modal" style="max-width: 900px; width: 95vw;">
+      <div class="modal-header">
+        <h3 id="voucherModalTitle">Reservation Voucher Preview</h3>
+        <button class="modal-close" onclick="closeVoucherModal()">×</button>
+      </div>
+      <div class="modal-body" style="background: #111827;">
+        <div id="voucherPrintArea"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-secondary" onclick="closeVoucherModal()">Close</button>
+        <button type="button" class="btn-gold" onclick="emailCurrentVoucher()">✉️ Email Voucher</button>
+        <button type="button" class="btn-primary" onclick="window.print()">🖨️ Print / Save PDF</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEYS = {
+      clients: "pwh_clients_v1",
+      markets: "pwh_markets_v1",
+      agents: "pwh_agents_v1",
+      categories: "pwh_categories_v1",
+      customVendors: "pwh_custom_vendors_v1",
+      gridData: "pwh_booking_grid_v2"
+    };
+
+    const VEHICLE_SPECS = [
+      { type: "CAR", maxPax: 2, label: "CAR (MAX 2 PAX)" },
+      { type: "FLAT VAN", maxPax: 6, label: "FLAT VAN (MAX 6 PAX)" },
+      { type: "HUGH VAN", maxPax: 10, label: "HUGH VAN (MAX 10 PAX)" },
+      { type: "MINI COACH", maxPax: 20, label: "MINI COACH (MAX 20 PAX)" },
+      { type: "33 SEATER", maxPax: 33, label: "33 SEATER (MAX 33 PAX)" }
+    ];
+
+    let currentPOs = [];
+    let vendorOptions = [];
+    let vendorsLoadPromise;
+    let currentVoucherContext = null;
+
+    let masterClients = loadStoredJSON(STORAGE_KEYS.clients, [
+      "MISS KATY",
+      "JOHN SMITH",
+      "EMMA WATSON GROUP"
+    ]);
+
+    let masterMarkets = loadStoredJSON(STORAGE_KEYS.markets, [
+      "UK",
+      "TP",
+      "DE",
+      "FR",
+      "OTHER"
+    ]);
+
+    let masterAgents = loadStoredJSON(STORAGE_KEYS.agents, {
+      "UK": ["UK AGENT 1", "UK AGENT 2"],
+      "TP": ["TP AGENT A", "TP AGENT B"],
+      "DE": ["DE AGENT 1"],
+      "FR": ["FR AGENT 1"],
+      "OTHER": ["DIRECT / AGENT X", "DIRECT / AGENT Y"]
+    });
+
+    let masterRoomCategories = loadStoredJSON(STORAGE_KEYS.categories, [
+      "DELUXE",
+      "SUPER DELUXE",
+      "STANDARD",
+      "SUITE",
+      "JUNIOR SUITE"
+    ]);
+
+    let customVendors = loadStoredJSON(STORAGE_KEYS.customVendors, []);
+
+    const DEFAULT_GRID_DATA = [
+      {
+        Job_Number: "00101",
+        Customer_Name: "JOHN SMITH",
+        Job_Market: "UK",
+        Agent_Name: "UK AGENT 1",
+        Pax: 5,
+        Adults: 5,
+        Children: 0,
+        Tour_Guide: "",
+        Vehicle_Type: "FLAT VAN",
+        Vehicle_Count: 1,
+        Hotel_Name: "GRAND HOTEL NUWARA ELIYA",
+        From_Date: "2026-09-01",
+        To_Date: "2026-09-04",
+        Check_in: "2026-09-01",
+        Check_out: "2026-09-04",
+        No_Of_Nights: 3,
+        Meal_Plan: "HB",
+        Room_Category: "DELUXE",
+        Single_No_Rooms: 1, Single_Rate: 120,
+        Double_Twin_No_Rooms: 2, Double_Twin_Rate: 180,
+        Triple_No_Rooms: 0, Triple_Rate: 0,
+        Guide_Accom: 30, Hotel_Total: 1530,
+        Confirmed_by_whom: "MR. PERERA", Confirmed_to_whom: "RESERVATIONS DESK",
+        Confirmed_Date: "2026-08-10", Remark: "VIP GUESTS - QUIET ROOMS",
+        Departure_Mismatch_Comment: ""
+      },
+      {
+        Job_Number: "00102",
+        Customer_Name: "EMMA WATSON GROUP",
+        Job_Market: "TP",
+        Agent_Name: "TP AGENT A",
+        Pax: 9,
+        Adults: 9,
+        Children: 0,
+        Tour_Guide: "KAVINDU",
+        Vehicle_Type: "HUGH VAN",
+        Vehicle_Count: 1,
+        Hotel_Name: "CINNAMON GRAND COLOMBO",
+        From_Date: "2026-09-05",
+        To_Date: "2026-09-07",
+        Check_in: "2026-09-05",
+        Check_out: "2026-09-07",
+        No_Of_Nights: 2,
+        Meal_Plan: "BB",
+        Room_Category: "SUPER DELUXE",
+        Single_No_Rooms: 0, Single_Rate: 0,
+        Double_Twin_No_Rooms: 3, Double_Twin_Rate: 200,
+        Triple_No_Rooms: 1, Triple_Rate: 250,
+        Guide_Accom: 40, Hotel_Total: 1780,
+        Confirmed_by_whom: "MS. SILVA", Confirmed_to_whom: "FRONT OFFICE MANAGER",
+        Confirmed_Date: "2026-08-12", Remark: "LATE CHECK-IN REQUESTED",
+        Departure_Mismatch_Comment: ""
+      }
+    ];
+
+    let mockGridData = loadStoredJSON(STORAGE_KEYS.gridData, DEFAULT_GRID_DATA);
+
+    function loadStoredJSON(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        if (!raw) return JSON.parse(JSON.stringify(fallback));
+        return JSON.parse(raw);
+      } catch (_) {
+        return JSON.parse(JSON.stringify(fallback));
+      }
+    }
+
+    function saveStoredJSON(key, val) {
+      try {
+        localStorage.setItem(key, JSON.stringify(val));
+      } catch (_) {}
+    }
+
+    function toUpper(val) {
+      return String(val || "").trim().toUpperCase();
+    }
+
+    function formatDateDDMMYYYY(dStr) {
+      if (!dStr) return "N/A";
+      const s = String(dStr).trim();
+      const isoMatch = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+      if (isoMatch) {
+        return `${isoMatch[3]}/${isoMatch[2]}/${isoMatch[1]}`;
+      }
+      const dotMatch = s.match(/^(\d{2})\.(\d{2})\.(\d{4})/);
+      if (dotMatch) {
+        return `${dotMatch[1]}/${dotMatch[2]}/${dotMatch[3]}`;
+      }
+      const d = new Date(s);
+      if (isNaN(d.getTime())) return s;
+      const day = String(d.getDate()).padStart(2, "0");
+      const month = String(d.getMonth() + 1).padStart(2, "0");
+      const year = d.getFullYear();
+      return `${day}/${month}/${year}`;
+    }
+
+    // Global UPPERCASE input enforcement (excluding email fields)
+    document.addEventListener("input", (e) => {
+      const el = e.target;
+      if (!el) return;
+      const isText = el.tagName === "TEXTAREA" || (el.tagName === "INPUT" && el.type === "text");
+      if (isText && !el.classList.contains("no-uppercase")) {
+        const start = el.selectionStart;
+        const end = el.selectionEnd;
+        const upper = el.value.toUpperCase();
+        if (el.value !== upper) {
+          el.value = upper;
+          if (typeof start === "number" && typeof end === "number") {
+            el.setSelectionRange(start, end);
+          }
+        }
+      }
+    });
+
+    let masterZohoRecords = [];
+
+    async function loadMasterDataFromZoho() {
+      try {
+        const res = await fetch("/.netlify/functions/masterData");
+        const data = await res.json();
+        if (data && data.code === 0 && Array.isArray(data.records) && data.records.length > 0) {
+          masterZohoRecords = data.records;
+          if (data.clients.length) {
+            masterClients = data.clients;
+            saveStoredJSON(STORAGE_KEYS.clients, masterClients);
+          }
+          if (data.markets.length) {
+            masterMarkets = data.markets;
+            saveStoredJSON(STORAGE_KEYS.markets, masterMarkets);
+          }
+          if (Object.keys(data.agents).length) {
+            masterAgents = data.agents;
+            saveStoredJSON(STORAGE_KEYS.agents, masterAgents);
+          }
+          if (data.categories.length) {
+            masterRoomCategories = data.categories;
+            saveStoredJSON(STORAGE_KEYS.categories, masterRoomCategories);
+          }
+          renderMasterDataUI();
+        }
+      } catch (err) {
+        console.warn("Master Data Zoho sync fallback to local:", err.message);
+      }
+    }
+
+    async function syncMasterToZoho(type, value, market = "") {
+      try {
+        const res = await fetch("/.netlify/functions/masterData", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ type, value, market })
+        });
+        const data = await res.json();
+        if (data && data.module_record && data.module_record.module_record_id) {
+          masterZohoRecords.push({
+            id: data.module_record.module_record_id,
+            type,
+            value: toUpper(value),
+            market: toUpper(market)
+          });
+        }
+      } catch (err) {
+        console.warn("Failed to sync master item to Zoho Books:", err.message);
+      }
+    }
+
+    async function deleteMasterFromZoho(type, value, market = "") {
+      const rec = masterZohoRecords.find(r =>
+        r.type === type && r.value === toUpper(value) && (!market || r.market === toUpper(market))
+      );
+      if (!rec || !rec.id) return;
+      try {
+        await fetch(`/.netlify/functions/masterData?id=${encodeURIComponent(rec.id)}`, { method: "DELETE" });
+        masterZohoRecords = masterZohoRecords.filter(r => r.id !== rec.id);
+      } catch (err) {
+        console.warn("Failed to delete master item from Zoho Books:", err.message);
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      renderMasterDataUI();
+      loadMasterDataFromZoho();
+      loadPurchaseOrders();
+      loadGridTable();
+      vendorsLoadPromise = loadVendors();
+    });
+
+    function switchTab(tabId, clickedButton) {
+      document.querySelectorAll(".nav-btn").forEach(btn => btn.classList.remove("active"));
+      document.querySelectorAll(".page").forEach(page => page.classList.remove("active"));
+
+      const page = document.getElementById("page-" + tabId);
+      if (!page) return;
+      const button = clickedButton || document.querySelector(`.nav-btn[onclick*="'${tabId}'"]`);
+      if (button) button.classList.add("active");
+      page.classList.add("active");
+    }
+
+    async function loadPurchaseOrders() {
+      const tbody = document.getElementById("poTableBody");
+      const statusFilter = document.getElementById("filterStatus").value;
+      tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; color: var(--text-muted); padding: 40px;">FETCHING PURCHASE ORDERS FROM ZOHO BOOKS...</td></tr>`;
+
+      try {
+        const res = await fetch(`/.netlify/functions/getPurchaseOrders?status=${statusFilter}`);
+        const data = await res.json();
+
+        if (data && data.purchaseorders) {
+          currentPOs = data.purchaseorders;
+          renderPOTable(currentPOs);
+          updateStats(currentPOs);
+        } else {
+          tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; color: var(--gold); padding: 30px;">NO PURCHASE ORDERS FOUND IN ZOHO BOOKS. CLICK "+ NEW PURCHASE ORDER" TO CREATE ONE.</td></tr>`;
+          updateStats([]);
+        }
+      } catch (err) {
+        console.error("Failed to load POs:", err);
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; color: var(--red); padding: 30px;">ERROR LOADING PURCHASE ORDERS: ${escapeHtml(err.message)}</td></tr>`;
+      }
+    }
+
+    function renderPOTable(pos) {
+      const tbody = document.getElementById("poTableBody");
+      if (!pos || pos.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; color: var(--text-muted); padding: 30px;">NO PURCHASE ORDERS MATCH FILTER.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = pos.map(po => `
+        <tr>
+          <td><strong style="color:var(--blue);">${escapeHtml((po.purchaseorder_number || "DRAFT").toUpperCase())}</strong></td>
+          <td><strong>${escapeHtml((po.vendor_name || "N/A").toUpperCase())}</strong></td>
+          <td>${formatDateDDMMYYYY(po.date)}</td>
+          <td>${escapeHtml((po.reference_number || "—").toUpperCase())}</td>
+          <td><strong style="color:var(--gold);">$${parseFloat(po.total || 0).toFixed(2)}</strong></td>
+          <td><span class="badge ${po.status || 'draft'}">${escapeHtml((po.status || 'draft').toUpperCase())}</span></td>
+          <td style="white-space:nowrap;">
+            <button class="action-btn" onclick="previewPOVoucher('${po.purchaseorder_id}')">👁️ Voucher</button>
+            <button class="action-btn" onclick="openEditPOModal('${po.purchaseorder_id}')">Edit</button>
+            <button class="action-btn" onclick="openEmailModal('${po.purchaseorder_id}', '${escapeHtml(po.purchaseorder_number || '')}', '${escapeHtml(po.vendor_email || '')}')">Email PDF</button>
+            <button class="action-btn delete" onclick="deletePO('${po.purchaseorder_id}')">Delete</button>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    function updateStats(pos) {
+      const issued = pos.filter(p => p.status === "issued" || p.status === "open").length;
+      const draft = pos.filter(p => p.status === "draft").length;
+      const totalVal = pos.reduce((sum, p) => sum + parseFloat(p.total || 0), 0);
+
+      document.getElementById("statTotalPO").innerText = pos.length;
+      document.getElementById("statIssuedPO").innerText = issued;
+      document.getElementById("statDraftPO").innerText = draft;
+      document.getElementById("statTotalAmount").innerText = `$${totalVal.toLocaleString('en-US', { minimumFractionDigits: 2 })}`;
+    }
+
+    function filterPOTable() {
+      const query = document.getElementById("searchPO").value.toLowerCase();
+      const filtered = currentPOs.filter(p =>
+        (p.purchaseorder_number && p.purchaseorder_number.toLowerCase().includes(query)) ||
+        (p.vendor_name && p.vendor_name.toLowerCase().includes(query)) ||
+        (p.reference_number && p.reference_number.toLowerCase().includes(query))
+      );
+      renderPOTable(filtered);
+    }
+
+    /* MODAL HANDLERS (PO) */
+    function openCreatePOModal() {
+      document.getElementById("poForm").reset();
+      document.getElementById("poId").value = "";
+      document.getElementById("poModalTitle").innerText = "CREATE PURCHASE ORDER";
+      document.getElementById("poDate").value = new Date().toISOString().split("T")[0];
+
+      const tbody = document.getElementById("poLineItemsBody");
+      tbody.innerHTML = "";
+      addRoomLineItem("SINGLE ROOM", 1, 120);
+      addRoomLineItem("DOUBLE/TWIN ROOM", 2, 180);
+
+      document.getElementById("poModal").classList.add("active");
+    }
+
+    function addRoomLineItem(desc = "ROOM BOOKING", qty = 1, rate = 100) {
+      const tbody = document.getElementById("poLineItemsBody");
+      const row = document.createElement("tr");
+      row.innerHTML = `
+        <td><input type="text" class="item-desc" value="${escapeHtml(toUpper(desc))}"></td>
+        <td><input type="number" class="item-qty" value="${qty}" min="1" onchange="calcLineTotal(this)"></td>
+        <td><input type="number" class="item-rate" value="${rate}" step="0.01" onchange="calcLineTotal(this)"></td>
+        <td><input type="number" class="item-total" value="${(qty * rate).toFixed(2)}" readonly style="background:transparent; border:none; color:var(--gold); font-weight:700;"></td>
+        <td><button type="button" style="color:var(--red); background:none; border:none; cursor:pointer;" onclick="this.closest('tr').remove()">✕</button></td>
+      `;
+      tbody.appendChild(row);
+    }
+
+    function calcLineTotal(el) {
+      const row = el.closest("tr");
+      const qty = parseFloat(row.querySelector(".item-qty").value) || 0;
+      const rate = parseFloat(row.querySelector(".item-rate").value) || 0;
+      row.querySelector(".item-total").value = (qty * rate).toFixed(2);
+    }
+
+    function closePOModal() {
+      document.getElementById("poModal").classList.remove("active");
+    }
+
+    function openEditPOModal(poId) {
+      const po = currentPOs.find(p => p.purchaseorder_id === poId);
+      if (!po) return;
+      document.getElementById("poForm").reset();
+      document.getElementById("poId").value = po.purchaseorder_id;
+      document.getElementById("poModalTitle").innerText = `EDIT PURCHASE ORDER (${toUpper(po.purchaseorder_number || '')})`;
+      document.getElementById("poVendorName").value = toUpper(po.vendor_name || "");
+      document.getElementById("poRefNo").value = toUpper(po.reference_number || "");
+      document.getElementById("poDate").value = po.date || "";
+      document.getElementById("poDeliveryDate").value = po.delivery_date || "";
+      document.getElementById("poNotes").value = toUpper(po.notes || "");
+
+      const tbody = document.getElementById("poLineItemsBody");
+      tbody.innerHTML = "";
+      if (po.line_items && po.line_items.length > 0) {
+        po.line_items.forEach(item => {
+          addRoomLineItem(item.description || item.name || "ROOM BOOKING", item.quantity || 1, item.rate || 0);
+        });
+      } else {
+        addRoomLineItem("ROOM BOOKING", 1, parseFloat(po.total || 0));
+      }
+      document.getElementById("poModal").classList.add("active");
+    }
+
+    async function savePurchaseOrder(e) {
+      e.preventDefault();
+      const poId = document.getElementById("poId").value;
+      const vendorName = toUpper(document.getElementById("poVendorName").value);
+      const refNo = toUpper(document.getElementById("poRefNo").value);
+      const poDate = document.getElementById("poDate").value;
+      const deliveryDate = document.getElementById("poDeliveryDate").value;
+      const notes = toUpper(document.getElementById("poNotes").value);
+
+      const lineItems = [];
+      document.querySelectorAll("#poLineItemsBody tr").forEach(row => {
+        const desc = toUpper(row.querySelector(".item-desc").value) || "ROOM BOOKING";
+        lineItems.push({
+          name: desc,
+          description: desc,
+          quantity: parseFloat(row.querySelector(".item-qty").value) || 1,
+          rate: parseFloat(row.querySelector(".item-rate").value) || 0
+        });
+      });
+
+      const endpoint = poId ? "/.netlify/functions/updatePurchaseOrder" : "/.netlify/functions/addPurchaseOrder";
+      const method = poId ? "PUT" : "POST";
+
+      try {
+        const res = await fetch(endpoint, {
+          method: method,
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            purchaseorder_id: poId,
+            vendor_name: vendorName,
+            reference_number: refNo,
+            date: poDate,
+            delivery_date: deliveryDate,
+            notes: notes,
+            line_items: lineItems
+          })
+        });
+
+        const data = await res.json();
+        if (data.code === 0 || res.ok) {
+          alert("PURCHASE ORDER SAVED SUCCESSFULLY!");
+          closePOModal();
+          loadPurchaseOrders();
+        } else {
+          alert("FAILED TO SAVE PO: " + (data.message || JSON.stringify(data)));
+        }
+      } catch (err) {
+        alert("ERROR SAVING PO: " + err.message);
+      }
+    }
+
+    async function deletePO(poId) {
+      if (!confirm("ARE YOU SURE YOU WANT TO DELETE THIS PURCHASE ORDER?")) return;
+      try {
+        const res = await fetch(`/.netlify/functions/deletePurchaseOrder?purchaseorder_id=${poId}`, { method: "DELETE" });
+        const data = await res.json();
+        if (data.code === 0 || res.ok) {
+          alert("PURCHASE ORDER DELETED.");
+          loadPurchaseOrders();
+        } else {
+          alert("FAILED TO DELETE: " + (data.message || JSON.stringify(data)));
+        }
+      } catch (err) {
+        alert("ERROR DELETING PO: " + err.message);
+      }
+    }
+
+    /* EMAIL MODAL */
+    function openEmailModal(poId, poNumber, defaultEmail, customSubject = "", customBody = "") {
+      document.getElementById("emailPoId").value = poId || "";
+      document.getElementById("emailPoNumber").value = poNumber || "";
+      document.getElementById("emailTo").value = defaultEmail || "";
+      document.getElementById("emailSubject").value = customSubject || `PURCHASE ORDER ${poNumber} - PW HOLDINGS`;
+      document.getElementById("emailBody").value = customBody || `DEAR RESERVATION TEAM,\n\nPLEASE FIND ATTACHED RESERVATION VOUCHER / PURCHASE ORDER ${poNumber} FOR OUR ROOM BOOKING.\n\nTHANK YOU,\nPW HOLDINGS / NEXTSTEP JOURNEY (PVT) LTD`;
+      document.getElementById("emailModal").classList.add("active");
+    }
+
+    function closeEmailModal() {
+      document.getElementById("emailModal").classList.remove("active");
+    }
+
+    async function sendPOEmailSubmit(e) {
+      e.preventDefault();
+      const poId = document.getElementById("emailPoId").value;
+      const poNumber = document.getElementById("emailPoNumber").value;
+      const toEmail = document.getElementById("emailTo").value.trim();
+      const subject = toUpper(document.getElementById("emailSubject").value);
+      const body = document.getElementById("emailBody").value.replace(/\n/g, "<br>");
+
+      if (!poId) {
+        alert(`✅ DEMO VOUCHER EMAIL PREPARED FOR ${toEmail}!\n\nTo dispatch an official Zoho Books PDF attachment, generate the PO from the Hotel Bookings Grid first.`);
+        closeEmailModal();
+        return;
+      }
+
+      try {
+        const res = await fetch("/.netlify/functions/sendPurchaseOrderEmail", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ purchaseorder_id: poId, po_number: poNumber, to_email: toEmail, subject, body })
+        });
+        const data = await res.json();
+        if (data.code === 0 || res.ok) {
+          alert(`PURCHASE ORDER PDF EMAILED SUCCESSFULLY TO ${toEmail}!`);
+          closeEmailModal();
+        } else {
+          alert("FAILED TO SEND EMAIL: " + (data.message || JSON.stringify(data)));
+        }
+      } catch (err) {
+        alert("ERROR SENDING EMAIL: " + err.message);
+      }
+    }
+
+    /* GRID TABLE & BULK PO GENERATION */
+    function validateGridRow(row) {
+      const errors = [];
+      const pax = parseInt(row.Pax || 0, 10);
+      const s = parseInt(row.Single_No_Rooms || 0, 10);
+      const d = parseInt(row.Double_Twin_No_Rooms || 0, 10);
+      const t = parseInt(row.Triple_No_Rooms || 0, 10);
+      const seats = (s * 1) + (d * 2) + (t * 3);
+
+      if (pax > 0 && seats !== pax) {
+        errors.push(`JOB ${row.Job_Number} (${row.Hotel_Name}): ROOM SEATS (${seats}) DO NOT MATCH PAX (${pax}).`);
+      }
+      if (pax > 7 && !toUpper(row.Tour_Guide)) {
+        errors.push(`JOB ${row.Job_Number}: TOUR GUIDE REQUIRED FOR PAX > 7.`);
+      }
+      const hasRates = (parseFloat(row.Single_Rate || 0) > 0) || (parseFloat(row.Double_Twin_Rate || 0) > 0) || (parseFloat(row.Triple_Rate || 0) > 0);
+      if (hasRates && !toUpper(row.Room_Category)) {
+        errors.push(`JOB ${row.Job_Number} (${row.Hotel_Name}): ROOM CATEGORY REQUIRED FOR RATES.`);
+      }
+      const vSpec = VEHICLE_SPECS.find(v => v.type === toUpper(row.Vehicle_Type)) || VEHICLE_SPECS[0];
+      const vCount = parseInt(row.Vehicle_Count || 1, 10);
+      if (pax > 0 && (vSpec.maxPax * vCount) < pax) {
+        errors.push(`JOB ${row.Job_Number}: VEHICLE CAPACITY (${vSpec.maxPax * vCount}) IS LESS THAN PAX (${pax}).`);
+      }
+      return errors;
+    }
+
+    function loadGridTable() {
+      saveStoredJSON(STORAGE_KEYS.gridData, mockGridData);
+      const tbody = document.getElementById("gridTableBody");
+      if (!mockGridData.length) {
+        tbody.innerHTML = `<tr><td colspan="26" style="text-align:center; padding:30px; color:var(--text-muted);">NO HOTEL BOOKINGS YET. CLICK "+ NEW BOOKING ENTRY".</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = mockGridData.map((row, idx) => {
+        const rowErrors = validateGridRow(row);
+        const hasErr = rowErrors.length > 0;
+        return `
+        <tr style="${hasErr ? 'background: rgba(255,107,107,0.08);' : ''}">
+          <td><input type="checkbox" class="grid-checkbox" data-idx="${idx}"></td>
+          <td><strong style="color:var(--blue);">${escapeHtml(toUpper(row.Job_Number))}</strong></td>
+          <td>${escapeHtml(toUpper(row.Customer_Name))}</td>
+          <td>${escapeHtml(toUpper(row.Job_Market || "UK"))}</td>
+          <td>${escapeHtml(toUpper(row.Agent_Name || "—"))}</td>
+          <td><strong>${row.Pax || 0}</strong></td>
+          <td>${escapeHtml(toUpper(row.Vehicle_Type || "CAR"))} ×${row.Vehicle_Count || 1}</td>
+          <td><strong>${escapeHtml(toUpper(row.Hotel_Name))}</strong></td>
+          <td>${formatDateDDMMYYYY(row.From_Date)}</td>
+          <td>${formatDateDDMMYYYY(row.To_Date)}</td>
+          <td>${row.No_Of_Nights || 0}</td>
+          <td>${escapeHtml(toUpper(row.Meal_Plan))}</td>
+          <td><span class="badge issued">${escapeHtml(toUpper(row.Room_Category || "DELUXE"))}</span></td>
+          <td>${row.Single_No_Rooms || 0}</td>
+          <td>${row.Single_Rate || 0}</td>
+          <td>${row.Double_Twin_No_Rooms || 0}</td>
+          <td>${row.Double_Twin_Rate || 0}</td>
+          <td>${row.Triple_No_Rooms || 0}</td>
+          <td>${row.Triple_Rate || 0}</td>
+          <td>${row.Guide_Accom || 0}</td>
+          <td><strong style="color:var(--gold);">$${Number(row.Hotel_Total || 0).toFixed(2)}</strong></td>
+          <td>${escapeHtml(toUpper(row.Confirmed_by_whom))}</td>
+          <td>${escapeHtml(toUpper(row.Confirmed_to_whom))}</td>
+          <td>${formatDateDDMMYYYY(row.Confirmed_Date)}</td>
+          <td>${escapeHtml(toUpper(row.Remark))}</td>
+          <td style="white-space:nowrap;">
+            <button class="action-btn" onclick="previewBookingVoucher(${idx})">👁️ Voucher</button>
+            <button class="action-btn" onclick="editBookingRow(${idx})">✏️ Edit</button>
+            <button class="action-btn delete" onclick="deleteBookingRow(${idx})">🗑️</button>
+          </td>
+        </tr>
+      `}).join("");
+    }
+
+    function toggleSelectAllGrid(master) {
+      document.querySelectorAll(".grid-checkbox").forEach(cb => cb.checked = master.checked);
+    }
+
+    function deleteBookingRow(idx) {
+      if (!confirm("DELETE THIS BOOKING ROW?")) return;
+      mockGridData.splice(idx, 1);
+      loadGridTable();
+    }
+
+    async function generateSelectedBulkPO() {
+      const selectedIndices = [];
+      document.querySelectorAll(".grid-checkbox:checked").forEach(cb => {
+        selectedIndices.push(parseInt(cb.getAttribute("data-idx"), 10));
+      });
+
+      if (selectedIndices.length === 0) {
+        alert("PLEASE SELECT AT LEAST ONE BOOKING ROW TO GENERATE PURCHASE ORDERS!");
+        return;
+      }
+
+      const selectedRows = selectedIndices.map(i => mockGridData[i]);
+
+      // STRICT VALIDATION: BLOCK VOUCHER/PO GENERATION IF ANY SELECTED ROW HAS ERRORS
+      const allErrors = [];
+      selectedRows.forEach(r => {
+        allErrors.push(...validateGridRow(r));
+      });
+
+      if (allErrors.length > 0) {
+        alert("❌ CANNOT GENERATE VOUCHER / PO DUE TO ERRORS:\n\n• " + allErrors.join("\n• "));
+        return;
+      }
+
+      try {
+        const res = await fetch("/.netlify/functions/generateHotelPOBulk", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ selectedRows })
+        });
+        const data = await res.json();
+        if (data.success) {
+          alert(`BULK GENERATION FINISHED!\n\nRESULTS:\n` + data.results.map(r => `• ${r.hotel_name}: ${r.success ? 'PO ' + r.purchaseorder_number + ' CREATED (' + r.email_status + ')' : r.message}`).join("\n"));
+          loadPurchaseOrders();
+          switchTab('po-hub');
+        } else {
+          alert("BULK PO GENERATION FAILED: " + (data.message || JSON.stringify(data)));
+        }
+      } catch (err) {
+        alert("ERROR EXECUTING BULK PO: " + err.message);
+      }
+    }
+
+    /* MASTER DATA MANAGEMENT */
+    async function loadVendors() {
+      const tbody = document.getElementById("vendorsTableBody");
+      const fallbackHotels = [
+        { contact_name: "GRAND HOTEL NUWARA ELIYA", email: "reservations@grandhotel.lk", contact_id: "VEND-001", status: "ACTIVE" },
+        { contact_name: "CINNAMON GRAND COLOMBO", email: "reservations@cinnamonhotels.com", contact_id: "VEND-002", status: "ACTIVE" },
+        { contact_name: "SHANGRI-LA COLOMBO", email: "slcb.reservations@shangri-la.com", contact_id: "VEND-003", status: "ACTIVE" },
+        { contact_name: "HERITANCE KANDALAMA", email: "kandalama@heritancehotels.com", contact_id: "VEND-004", status: "ACTIVE" },
+        { contact_name: "JETWING LIGHTHOUSE GALLE", email: "resv.lighthouse@jetwinghotels.com", contact_id: "VEND-005", status: "ACTIVE" },
+        { contact_name: "WATER GARDEN SIGIRIYA", email: "reservations@watergardensigiriya.com", contact_id: "VEND-006", status: "ACTIVE" }
+      ];
+
+      let baseContacts = [];
+      try {
+        const res = await fetch("/.netlify/functions/getVendors");
+        const data = await res.json();
+        if (data && data.contacts && data.contacts.length > 0) {
+          baseContacts = data.contacts.filter(v => v.contact_name);
+        } else {
+          baseContacts = fallbackHotels;
+        }
+      } catch (_) {
+        baseContacts = fallbackHotels;
+      }
+
+      const merged = [...baseContacts];
+      customVendors.forEach(cv => {
+        if (!merged.some(m => toUpper(m.contact_name) === toUpper(cv.contact_name))) {
+          merged.push(cv);
+        }
+      });
+
+      vendorOptions = merged.map(v => ({
+        name: toUpper(v.contact_name),
+        email: v.email || "",
+        id: v.contact_id || "LOCAL"
+      }));
+
+      refreshVendorDropdowns();
+      tbody.innerHTML = merged.map(v => `
+        <tr>
+          <td><strong>${escapeHtml(toUpper(v.contact_name))}</strong></td>
+          <td class="no-uppercase">${escapeHtml(v.email || "—")}</td>
+          <td><code>${escapeHtml(v.contact_id || "LOCAL")}</code></td>
+          <td><span class="badge issued">${escapeHtml(toUpper(v.status || "ACTIVE"))}</span></td>
+        </tr>
+      `).join("");
+    }
+
+    function refreshVendorDropdowns(errorMessage = "") {
+      document.querySelectorAll(".row-hotel").forEach(select => {
+        const selectedHotel = select.value;
+        select.innerHTML = vendorSelectOptions(selectedHotel, errorMessage ? "UNABLE TO LOAD HOTELS" : "SELECT HOTEL NAME");
+        if (vendorOptions.some(v => v.name === selectedHotel)) select.value = selectedHotel;
+      });
+    }
+
+    function renderMasterDataUI() {
+      // Clients dropdown & pills
+      const clientSel = document.getElementById("bkClientName");
+      if (clientSel) {
+        const prev = clientSel.value;
+        clientSel.innerHTML = `<option value="">SELECT CLIENT NAME</option>` +
+          masterClients.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("");
+        if (masterClients.includes(prev)) clientSel.value = prev;
+      }
+      const clientsList = document.getElementById("masterClientsList");
+      if (clientsList) {
+        clientsList.innerHTML = masterClients.map((c, i) => `
+          <span class="tag-pill">${escapeHtml(c)} <button type="button" onclick="removeMasterItem('client', ${i})">✕</button></span>
+        `).join("");
+      }
+
+      // Markets dropdown & pills
+      const marketSel = document.getElementById("bkJobMarket");
+      if (marketSel) {
+        const prevM = marketSel.value || masterMarkets[0] || "UK";
+        marketSel.innerHTML = masterMarkets.map(m => `<option value="${escapeHtml(m)}">${escapeHtml(m)} MARKET</option>`).join("");
+        if (masterMarkets.includes(prevM)) marketSel.value = prevM;
+      }
+      const agentMarketSel = document.getElementById("newAgentMarketSelect");
+      if (agentMarketSel) {
+        const prevAM = agentMarketSel.value;
+        agentMarketSel.innerHTML = masterMarkets.map(m => `<option value="${escapeHtml(m)}">${escapeHtml(m)}</option>`).join("");
+        if (masterMarkets.includes(prevAM)) agentMarketSel.value = prevAM;
+      }
+      const marketsList = document.getElementById("masterMarketsList");
+      if (marketsList) {
+        marketsList.innerHTML = masterMarkets.map((m, i) => `
+          <span class="tag-pill">${escapeHtml(m)} <button type="button" onclick="removeMasterItem('market', ${i})">✕</button></span>
+        `).join("");
+      }
+
+      // Agents pills
+      const agentsList = document.getElementById("masterAgentsList");
+      if (agentsList) {
+        const pills = [];
+        Object.keys(masterAgents).forEach(mkt => {
+          (masterAgents[mkt] || []).forEach((ag, idx) => {
+            pills.push(`<span class="tag-pill"><strong>${escapeHtml(mkt)}:</strong> ${escapeHtml(ag)} <button type="button" onclick="removeMasterAgent('${escapeHtml(mkt)}', ${idx})">✕</button></span>`);
+          });
+        });
+        agentsList.innerHTML = pills.join("");
+      }
+
+      // Room Categories pills & segment dropdowns
+      const catList = document.getElementById("masterCategoriesList");
+      if (catList) {
+        catList.innerHTML = masterRoomCategories.map((cat, i) => `
+          <span class="tag-pill">${escapeHtml(cat)} <button type="button" onclick="removeMasterItem('category', ${i})">✕</button></span>
+        `).join("");
+      }
+      document.querySelectorAll(".row-category").forEach(sel => {
+        const prevC = sel.value;
+        sel.innerHTML = roomCategorySelectOptions(prevC);
+      });
+    }
+
+    async function addMasterVendor() {
+      const name = toUpper(document.getElementById("newVendorName").value);
+      const email = document.getElementById("newVendorEmail").value.trim();
+      if (!name) { alert("ENTER HOTEL / VENDOR NAME."); return; }
+
+      try {
+        const res = await fetch("/.netlify/functions/addVendor", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ contact_name: name, email })
+        });
+        const data = await res.json();
+        if (data && data.contact) {
+          document.getElementById("newVendorName").value = "";
+          document.getElementById("newVendorEmail").value = "";
+          await loadVendors();
+          alert(`✅ HOTEL / VENDOR "${name}" SAVED TO ZOHO BOOKS!`);
+          return;
+        }
+      } catch (_) {}
+
+      if (!vendorOptions.some(v => v.name === name)) {
+        customVendors.push({
+          contact_name: name,
+          email: email,
+          contact_id: "LOCAL-" + String(Date.now()).slice(-4),
+          status: "ACTIVE"
+        });
+        saveStoredJSON(STORAGE_KEYS.customVendors, customVendors);
+      }
+      document.getElementById("newVendorName").value = "";
+      document.getElementById("newVendorEmail").value = "";
+      loadVendors();
+      alert(`✅ HOTEL / VENDOR "${name}" ADDED!`);
+    }
+
+    function addMasterClient() {
+      const val = toUpper(document.getElementById("newClientInput").value);
+      if (!val) return;
+      if (!masterClients.includes(val)) {
+        masterClients.push(val);
+        saveStoredJSON(STORAGE_KEYS.clients, masterClients);
+        syncMasterToZoho("CLIENT", val);
+      }
+      document.getElementById("newClientInput").value = "";
+      renderMasterDataUI();
+    }
+
+    function addMasterMarket() {
+      const val = toUpper(document.getElementById("newMarketInput").value);
+      if (!val) return;
+      if (!masterMarkets.includes(val)) {
+        masterMarkets.push(val);
+        if (!masterAgents[val]) masterAgents[val] = [`${val} AGENT 1`];
+        saveStoredJSON(STORAGE_KEYS.markets, masterMarkets);
+        saveStoredJSON(STORAGE_KEYS.agents, masterAgents);
+        syncMasterToZoho("MARKET", val);
+        syncMasterToZoho("AGENT", `${val} AGENT 1`, val);
+      }
+      document.getElementById("newMarketInput").value = "";
+      renderMasterDataUI();
+    }
+
+    function addMasterAgent() {
+      const mkt = toUpper(document.getElementById("newAgentMarketSelect").value);
+      const val = toUpper(document.getElementById("newAgentInput").value);
+      if (!mkt || !val) return;
+      if (!masterAgents[mkt]) masterAgents[mkt] = [];
+      if (!masterAgents[mkt].includes(val)) {
+        masterAgents[mkt].push(val);
+        saveStoredJSON(STORAGE_KEYS.agents, masterAgents);
+        syncMasterToZoho("AGENT", val, mkt);
+      }
+      document.getElementById("newAgentInput").value = "";
+      renderMasterDataUI();
+      onJobMarketChange(document.getElementById("bkJobMarket").value);
+    }
+
+    function addMasterRoomCategory() {
+      const val = toUpper(document.getElementById("newCategoryInput").value);
+      if (!val) return;
+      if (!masterRoomCategories.includes(val)) {
+        masterRoomCategories.push(val);
+        saveStoredJSON(STORAGE_KEYS.categories, masterRoomCategories);
+        syncMasterToZoho("ROOM_CATEGORY", val);
+      }
+      document.getElementById("newCategoryInput").value = "";
+      renderMasterDataUI();
+    }
+
+    function removeMasterItem(kind, idx) {
+      if (kind === "client") {
+        const removed = masterClients.splice(idx, 1)[0];
+        saveStoredJSON(STORAGE_KEYS.clients, masterClients);
+        if (removed) deleteMasterFromZoho("CLIENT", removed);
+      } else if (kind === "market") {
+        const removed = masterMarkets.splice(idx, 1)[0];
+        saveStoredJSON(STORAGE_KEYS.markets, masterMarkets);
+        if (removed) deleteMasterFromZoho("MARKET", removed);
+      } else if (kind === "category") {
+        const removed = masterRoomCategories.splice(idx, 1)[0];
+        saveStoredJSON(STORAGE_KEYS.categories, masterRoomCategories);
+        if (removed) deleteMasterFromZoho("ROOM_CATEGORY", removed);
+      }
+      renderMasterDataUI();
+    }
+
+    function removeMasterAgent(mkt, idx) {
+      if (masterAgents[mkt]) {
+        const removed = masterAgents[mkt].splice(idx, 1)[0];
+        saveStoredJSON(STORAGE_KEYS.agents, masterAgents);
+        if (removed) deleteMasterFromZoho("AGENT", removed, mkt);
+        renderMasterDataUI();
+      }
+    }
+
+    function quickAddMasterItem(kind) {
+      const labels = {
+        client: "NEW CLIENT NAME",
+        market: "NEW JOB MARKET CODE (E.G. AU, DE)",
+        agent: "NEW AGENT NAME",
+        hotel: "NEW HOTEL / VENDOR NAME",
+        category: "NEW ROOM CATEGORY (E.G. SUITE, VILLA)"
+      };
+      const val = toUpper(prompt(`ENTER ${labels[kind]}:`));
+      if (!val) return;
+
+      if (kind === "client") {
+        if (!masterClients.includes(val)) {
+          masterClients.push(val);
+          saveStoredJSON(STORAGE_KEYS.clients, masterClients);
+          syncMasterToZoho("CLIENT", val);
+        }
+        renderMasterDataUI();
+        document.getElementById("bkClientName").value = val;
+      } else if (kind === "market") {
+        if (!masterMarkets.includes(val)) {
+          masterMarkets.push(val);
+          if (!masterAgents[val]) masterAgents[val] = [`${val} AGENT 1`];
+          saveStoredJSON(STORAGE_KEYS.markets, masterMarkets);
+          saveStoredJSON(STORAGE_KEYS.agents, masterAgents);
+          syncMasterToZoho("MARKET", val);
+          syncMasterToZoho("AGENT", `${val} AGENT 1`, val);
+        }
+        renderMasterDataUI();
+        document.getElementById("bkJobMarket").value = val;
+        onJobMarketChange(val);
+      } else if (kind === "agent") {
+        const mkt = toUpper(document.getElementById("bkJobMarket").value) || "OTHER";
+        if (!masterAgents[mkt]) masterAgents[mkt] = [];
+        if (!masterAgents[mkt].includes(val)) {
+          masterAgents[mkt].push(val);
+          saveStoredJSON(STORAGE_KEYS.agents, masterAgents);
+          syncMasterToZoho("AGENT", val, mkt);
+        }
+        renderMasterDataUI();
+        onJobMarketChange(mkt);
+        document.getElementById("bkAgentName").value = val;
+      } else if (kind === "hotel") {
+        const email = prompt(`ENTER RESERVATIONS EMAIL FOR ${val} (OPTIONAL):`) || "";
+        fetch("/.netlify/functions/addVendor", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ contact_name: val, email: email.trim() })
+        }).then(() => loadVendors()).catch(() => {
+          customVendors.push({
+            contact_name: val,
+            email: email.trim(),
+            contact_id: "LOCAL-" + String(Date.now()).slice(-4),
+            status: "ACTIVE"
+          });
+          saveStoredJSON(STORAGE_KEYS.customVendors, customVendors);
+          loadVendors();
+        });
+      } else if (kind === "category") {
+        if (!masterRoomCategories.includes(val)) {
+          masterRoomCategories.push(val);
+          saveStoredJSON(STORAGE_KEYS.categories, masterRoomCategories);
+          syncMasterToZoho("ROOM_CATEGORY", val);
+        }
+        renderMasterDataUI();
+      }
+    }
+
+    function escapeHtml(value) {
+      return String(value)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function vendorSelectOptions(selectedValue = "", placeholder = "SELECT HOTEL NAME") {
+      const selUpper = toUpper(selectedValue);
+      const options = vendorOptions.map(v =>
+        `<option value="${escapeHtml(v.name)}" ${v.name === selUpper ? "selected" : ""}>${escapeHtml(v.name)}</option>`
+      ).join("");
+      return `<option value="">${placeholder}</option>${options}`;
+    }
+
+    function roomCategorySelectOptions(selectedValue = "") {
+      const selUpper = toUpper(selectedValue);
+      const options = masterRoomCategories.map(c =>
+        `<option value="${escapeHtml(c)}" ${c === selUpper ? "selected" : ""}>${escapeHtml(c)}</option>`
+      ).join("");
+      return `<option value="">-- SELECT CATEGORY --</option>${options}`;
+    }
+    /* HOTEL BOOKING MODAL & RULES HANDLERS */
+    function getSuggestedVehicle(pax) {
+      if (pax <= 2) return "CAR";
+      if (pax <= 6) return "FLAT VAN";
+      if (pax <= 10) return "HUGH VAN";
+      if (pax <= 20) return "MINI COACH";
+      return "33 SEATER";
+    }
+
+    function updateMainDateDisplays() {
+      const ci = document.getElementById("bkCheckIn").value;
+      const co = document.getElementById("bkCheckOut").value;
+      document.getElementById("bkCheckInDisplay").innerText = ci ? `(${formatDateDDMMYYYY(ci)})` : "";
+      document.getElementById("bkCheckOutDisplay").innerText = co ? `(${formatDateDDMMYYYY(co)})` : "";
+    }
+
+    async function openCreateBookingModal() {
+      try {
+        if (vendorsLoadPromise) {
+          await Promise.race([
+            vendorsLoadPromise.catch(() => {}),
+            new Promise(resolve => setTimeout(resolve, 1200))
+          ]);
+        }
+        renderMasterDataUI();
+        document.getElementById("bookingForm").reset();
+        document.getElementById("bkId").value = "";
+        document.getElementById("bkEditIndices").value = "";
+        document.getElementById("bookingModalTitle").innerText = "NEW HOTEL BOOKING ENTRY";
+
+        const today = new Date().toISOString().split("T")[0];
+        const nextWeek = new Date(Date.now() + 3 * 86400000).toISOString().split("T")[0];
+
+        // Allow backdating (do NOT set min=today)
+        document.getElementById("bkCheckIn").removeAttribute("min");
+        document.getElementById("bkCheckOut").removeAttribute("min");
+        document.getElementById("bkCheckIn").value = today;
+        document.getElementById("bkCheckOut").value = nextWeek;
+        updateMainDateDisplays();
+
+        let maxNum = 100;
+        mockGridData.forEach(item => {
+          const num = parseInt(item.Job_Number, 10);
+          if (!isNaN(num) && num > maxNum) maxNum = num;
+        });
+        document.getElementById("bkJobNumber").value = String(maxNum + 1).padStart(5, "0");
+
+        if (masterClients.length > 0) {
+          document.getElementById("bkClientName").value = masterClients[0];
+        }
+        const defaultMarket = masterMarkets[0] || "UK";
+        document.getElementById("bkJobMarket").value = defaultMarket;
+        onJobMarketChange(defaultMarket);
+
+        document.getElementById("bkPax").value = 2;
+        document.getElementById("bkAdults").value = 2;
+        document.getElementById("bkChildren").value = 0;
+        document.getElementById("bkMasterMeal").value = "HB";
+        document.getElementById("bkMasterSingle").value = 0;
+        document.getElementById("bkMasterDouble").value = 1;
+        document.getElementById("bkMasterTriple").value = 0;
+        document.getElementById("bkVehicleType").value = "CAR";
+        document.getElementById("bkVehicleCount").value = 1;
+        document.getElementById("bkDepartureMismatchComment").value = "";
+
+        const tbody = document.getElementById("hotelSubFormBody");
+        tbody.innerHTML = "";
+        addHotelRowWithDefaults(today, nextWeek, vendorOptions[0]?.name || "GRAND HOTEL NUWARA ELIYA", "HB", "DELUXE", 0, 0, 1, 180, 0, 0, 30);
+
+        onPaxCountChange(true);
+        updateAddHotelRowButton();
+        document.getElementById("bookingModal").classList.add("active");
+      } catch (err) {
+        console.error("openCreateBookingModal error:", err);
+        alert("ERROR OPENING BOOKING MODAL: " + err.message);
+        document.getElementById("bookingModal").classList.add("active");
+      }
+    }
+
+    async function editBookingRow(idx) {
+      if (vendorsLoadPromise) await vendorsLoadPromise;
+      const row = mockGridData[idx];
+      if (!row) return;
+      renderMasterDataUI();
+      document.getElementById("bookingForm").reset();
+      document.getElementById("bkEditIndices").value = String(idx);
+      document.getElementById("bookingModalTitle").innerText = `EDIT BOOKING (JOB ${toUpper(row.Job_Number)})`;
+
+      document.getElementById("bkJobNumber").value = toUpper(row.Job_Number);
+
+      // Ensure client, market, agent exist in dropdowns
+      const cName = toUpper(row.Customer_Name);
+      if (cName && !masterClients.includes(cName)) {
+        masterClients.push(cName);
+        saveStoredJSON(STORAGE_KEYS.clients, masterClients);
+        renderMasterDataUI();
+      }
+      document.getElementById("bkClientName").value = cName;
+
+      const mkt = toUpper(row.Job_Market || "UK");
+      if (mkt && !masterMarkets.includes(mkt)) {
+        masterMarkets.push(mkt);
+        saveStoredJSON(STORAGE_KEYS.markets, masterMarkets);
+        renderMasterDataUI();
+      }
+      document.getElementById("bkJobMarket").value = mkt;
+      onJobMarketChange(mkt);
+      if (row.Agent_Name) {
+        const ag = toUpper(row.Agent_Name);
+        if (!masterAgents[mkt]) masterAgents[mkt] = [];
+        if (!masterAgents[mkt].includes(ag)) {
+          masterAgents[mkt].push(ag);
+          saveStoredJSON(STORAGE_KEYS.agents, masterAgents);
+          onJobMarketChange(mkt);
+        }
+        document.getElementById("bkAgentName").value = ag;
+      }
+
+      const pax = parseInt(row.Pax || 2, 10);
+      document.getElementById("bkPax").value = pax;
+      document.getElementById("bkAdults").value = row.Adults ?? pax;
+      document.getElementById("bkChildren").value = row.Children ?? 0;
+      document.getElementById("bkGuide").value = toUpper(row.Tour_Guide || "");
+      document.getElementById("bkCheckIn").value = row.From_Date || "";
+      document.getElementById("bkCheckOut").value = row.To_Date || "";
+      updateMainDateDisplays();
+
+      document.getElementById("bkMasterMeal").value = toUpper(row.Meal_Plan || "HB");
+      document.getElementById("bkMasterSingle").value = row.Single_No_Rooms || 0;
+      document.getElementById("bkMasterDouble").value = row.Double_Twin_No_Rooms || 0;
+      document.getElementById("bkMasterTriple").value = row.Triple_No_Rooms || 0;
+      document.getElementById("bkVehicleType").value = toUpper(row.Vehicle_Type || getSuggestedVehicle(pax));
+      document.getElementById("bkVehicleCount").value = row.Vehicle_Count || 1;
+      document.getElementById("bkDepartureMismatchComment").value = toUpper(row.Departure_Mismatch_Comment || "");
+
+      const tbody = document.getElementById("hotelSubFormBody");
+      tbody.innerHTML = "";
+      addHotelRowWithDefaults(
+        row.From_Date, row.To_Date, row.Hotel_Name, row.Meal_Plan, row.Room_Category || "DELUXE",
+        row.Single_No_Rooms, row.Single_Rate,
+        row.Double_Twin_No_Rooms, row.Double_Twin_Rate,
+        row.Triple_No_Rooms, row.Triple_Rate,
+        row.Guide_Accom,
+        row.Confirmed_by_whom, row.Confirmed_to_whom, row.Confirmed_Date, row.Remark
+      );
+
+      updateVehicleStatus();
+      calcPaxCapacity();
+      validateBookingLive();
+      updateAddHotelRowButton();
+      document.getElementById("bookingModal").classList.add("active");
+    }
+
+    function closeBookingModal() {
+      document.getElementById("bookingModal").classList.remove("active");
+    }
+
+    function onJobMarketChange(market) {
+      const mkt = toUpper(market) || "UK";
+      const agentSelect = document.getElementById("bkAgentName");
+      const agents = masterAgents[mkt] || masterAgents["OTHER"] || ["DIRECT / AGENT X"];
+      agentSelect.innerHTML = agents.map(a => `<option value="${escapeHtml(a)}">${escapeHtml(a)}</option>`).join("");
+    }
+
+    function handleMainDateChange(which) {
+      const checkInInput = document.getElementById("bkCheckIn");
+      const checkOutInput = document.getElementById("bkCheckOut");
+      const today = new Date().toISOString().split("T")[0];
+
+      if (which === "in" && checkInInput.value && checkInInput.value < today) {
+        if (!confirm(`⚠️ BACKDATING ALERT: ARRIVAL DATE (${formatDateDDMMYYYY(checkInInput.value)}) IS IN THE PAST.\n\nDO YOU WANT TO OVERRIDE AND ALLOW THIS BACKDATED DATE?`)) {
+          checkInInput.value = today;
+        }
+      }
+      if (which === "out" && checkOutInput.value && checkOutInput.value < today) {
+        if (!confirm(`⚠️ BACKDATING ALERT: DEPARTURE DATE (${formatDateDDMMYYYY(checkOutInput.value)}) IS IN THE PAST.\n\nDO YOU WANT TO OVERRIDE AND ALLOW THIS BACKDATED DATE?`)) {
+          checkOutInput.value = today;
+        }
+      }
+      if (checkInInput.value && checkOutInput.value && checkOutInput.value < checkInInput.value) {
+        alert("⚠️ DEPARTURE DATE CANNOT BE EARLIER THAN ARRIVAL DATE!");
+        checkOutInput.value = checkInInput.value;
+      }
+
+      updateMainDateDisplays();
+
+      document.querySelectorAll("#hotelSubFormBody tr.hotel-segment-row").forEach(row => {
+        const fromInp = row.querySelector(".row-from");
+        const toInp = row.querySelector(".row-to");
+        fromInp.min = checkInInput.value;
+        fromInp.max = checkOutInput.value;
+        toInp.max = checkOutInput.value;
+        if (fromInp.value > checkOutInput.value) fromInp.value = checkOutInput.value;
+        if (toInp.value > checkOutInput.value) toInp.value = checkOutInput.value;
+        toInp.min = fromInp.value;
+      });
+
+      updateAddHotelRowButton();
+      checkDepartureMismatch();
+      validateBookingLive();
+    }
+
+    function onPaxCountChange(skipVehiclePrompt = false) {
+      const pax = parseInt(document.getElementById("bkPax").value || "0", 10);
+      document.getElementById("bkAdults").value = pax;
+      document.getElementById("bkChildren").value = 0;
+
+      const suggested = getSuggestedVehicle(pax);
+      document.getElementById("vehicleSuggestLabel").innerText = `(AUTO-SUGGESTED FOR ${pax} PAX: ${suggested})`;
+      document.getElementById("bkVehicleType").value = suggested;
+
+      updateVehicleStatus();
+      calcPaxCapacity();
+      validateBookingLive();
+    }
+
+    function onVehicleTypeChange() {
+      const pax = parseInt(document.getElementById("bkPax").value || "0", 10);
+      const suggested = getSuggestedVehicle(pax);
+      const chosen = document.getElementById("bkVehicleType").value;
+      if (chosen !== suggested) {
+        const ok = confirm(`⚠️ VEHICLE OVERRIDE ALERT:\n\nFOR ${pax} PAX, THE RECOMMENDED VEHICLE IS "${suggested}".\nDO YOU WANT TO OVERRIDE AND SELECT "${chosen}"?`);
+        if (!ok) {
+          document.getElementById("bkVehicleType").value = suggested;
+        }
+      }
+      updateVehicleStatus();
+      validateBookingLive();
+    }
+
+    function updateVehicleStatus() {
+      const pax = parseInt(document.getElementById("bkPax").value || "0", 10);
+      const vType = document.getElementById("bkVehicleType").value || "CAR";
+      const vCount = Math.max(1, parseInt(document.getElementById("bkVehicleCount").value || "1", 10));
+      const spec = VEHICLE_SPECS.find(v => v.type === vType) || VEHICLE_SPECS[0];
+      const totalSeats = spec.maxPax * vCount;
+      const el = document.getElementById("vehicleCapacityStatus");
+
+      if (totalSeats >= pax) {
+        el.className = "status-banner ok";
+        el.innerText = `✅ ${vType} ×${vCount} = ${totalSeats} SEATS / ${pax} PAX`;
+      } else {
+        el.className = "status-banner err";
+        el.innerText = `❌ UNDER-CAPACITY: ${vType} ×${vCount} = ${totalSeats} SEATS / ${pax} PAX`;
+      }
+    }
+
+    function syncMasterToAllRows() {
+      const meal = document.getElementById("bkMasterMeal").value;
+      const s = parseInt(document.getElementById("bkMasterSingle").value || "0", 10);
+      const d = parseInt(document.getElementById("bkMasterDouble").value || "0", 10);
+      const t = parseInt(document.getElementById("bkMasterTriple").value || "0", 10);
+
+      document.querySelectorAll("#hotelSubFormBody tr.hotel-segment-row").forEach(row => {
+        row.querySelector(".row-meal").value = meal;
+        row.querySelector(".single-rooms").value = s;
+        row.querySelector(".double-rooms").value = d;
+        row.querySelector(".triple-rooms").value = t;
+        calcHotelRowTotal(row.querySelector(".single-rooms"));
+      });
+
+      calcPaxCapacity();
+      validateBookingLive();
+    }
+
+    function calcPaxCapacity() {
+      const pax = parseInt(document.getElementById("bkPax").value || "0", 10);
+      let rowSummaries = [];
+      let allMatched = true;
+
+      document.querySelectorAll("#hotelSubFormBody tr").forEach((row, i) => {
+        const single = parseInt(row.querySelector(".single-rooms").value || "0", 10);
+        const double = parseInt(row.querySelector(".double-rooms").value || "0", 10);
+        const triple = parseInt(row.querySelector(".triple-rooms").value || "0", 10);
+        const seats = (single * 1) + (double * 2) + (triple * 3);
+        if (seats !== pax) allMatched = false;
+        rowSummaries.push({ idx: i + 1, seats });
+      });
+
+      const firstSeats = rowSummaries.length ? rowSummaries[0].seats : 0;
+      const badge = document.getElementById("paxCapacityBadge");
+      const banner = document.getElementById("masterAllocationBanner");
+
+      if (rowSummaries.length > 0 && allMatched) {
+        badge.className = "badge issued";
+        badge.innerText = `✅ CAPACITY MATCHED (${firstSeats} SEATS = ${pax} PAX)`;
+        banner.className = "status-banner ok";
+        banner.innerText = `✅ CAPACITY MATCHED: ${firstSeats} SEATS = ${pax} PAX`;
+      } else {
+        const mismatchInfo = rowSummaries.map(r => `HOTEL #${r.idx}: ${r.seats}`).join(" | ");
+        const statusWord = firstSeats > pax ? "OVER-ALLOCATED" : "UNDER-ALLOCATED";
+        badge.className = "badge draft";
+        badge.innerText = `❌ ${statusWord}: ${firstSeats} SEATS / ${pax} PAX`;
+        banner.className = "status-banner err";
+        banner.innerText = `❌ ${statusWord} (${mismatchInfo}) — MUST EQUAL ${pax} PAX`;
+      }
+    }
+
+    function onSegmentCategoryChange(sel) {
+      const row = sel.closest("tr");
+      const hasCat = Boolean(sel.value && sel.value.trim());
+      const rateInputs = row.querySelectorAll(".single-rate, .double-rate, .triple-rate, .guide-rate");
+      rateInputs.forEach(inp => {
+        if (hasCat) {
+          inp.classList.remove("rate-locked");
+          inp.readOnly = false;
+          inp.title = "";
+        } else {
+          inp.classList.add("rate-locked");
+          inp.readOnly = true;
+          inp.value = 0;
+          inp.title = "SELECT ROOM CATEGORY FIRST";
+        }
+      });
+      calcHotelRowTotal(sel);
+      validateBookingLive();
+    }
+
+    function guardRateInput(inp) {
+      const row = inp.closest("tr");
+      const cat = row.querySelector(".row-category").value;
+      if (!cat) {
+        inp.blur();
+        alert("⚠️ PLEASE SELECT A ROOM CATEGORY BEFORE ENTERING RATES!");
+        row.querySelector(".row-category").focus();
+        return false;
+      }
+      return true;
+    }
+
+    function addHotelRowWithDefaults(
+      defFrom = null, defTo = null, defHotel = "",
+      defMeal = null, defCategory = "",
+      defSingle = null, defSingleRate = 0,
+      defDouble = null, defDoubleRate = 180,
+      defTriple = null, defTripleRate = 0,
+      defGuide = 0,
+      defConfBy = "", defConfTo = "", defConfDate = null, defRemark = ""
+    ) {
+      const tbody = document.getElementById("hotelSubFormBody");
+      const lastRow = tbody.querySelector("tr.hotel-segment-row:last-child");
+      const departureDate = document.getElementById("bkCheckOut").value;
+
+      if (lastRow && !defFrom) {
+        const lastFromInp = lastRow.querySelector(".row-from");
+        const lastToInp = lastRow.querySelector(".row-to");
+        if (departureDate && lastToInp.value >= departureDate && lastFromInp.value < lastToInp.value) {
+          // Split the previous segment by 1 day so the new hotel segment fits before Departure Date
+          const splitDate = new Date(lastToInp.value);
+          splitDate.setDate(splitDate.getDate() - 1);
+          const splitStr = splitDate.toISOString().split("T")[0];
+          if (splitStr >= lastFromInp.value) {
+            lastToInp.value = splitStr;
+            const d1Prev = new Date(lastFromInp.value);
+            const d2Prev = new Date(splitStr);
+            lastRow.querySelector(".row-nights").value = Math.max(1, Math.round((d2Prev - d1Prev) / 86400000));
+            calcHotelRowTotal(lastToInp);
+          }
+        }
+      }
+
+      let fromDate = defFrom;
+      let toDate = defTo;
+      let mealPlan = defMeal || document.getElementById("bkMasterMeal").value || "HB";
+      let roomCategory = defCategory || "";
+      let singleCount = defSingle !== null ? defSingle : parseInt(document.getElementById("bkMasterSingle").value || "0", 10);
+      let singleRate = defSingleRate;
+      let doubleCount = defDouble !== null ? defDouble : parseInt(document.getElementById("bkMasterDouble").value || "1", 10);
+      let doubleRate = defDoubleRate;
+      let tripleCount = defTriple !== null ? defTriple : parseInt(document.getElementById("bkMasterTriple").value || "0", 10);
+      let tripleRate = defTripleRate;
+
+      if (lastRow && !defFrom) {
+        const prevTo = lastRow.querySelector(".row-to").value;
+        if (prevTo) {
+          fromDate = prevTo;
+          const d = new Date(prevTo);
+          d.setDate(d.getDate() + 2);
+          toDate = d.toISOString().split("T")[0];
+        }
+        mealPlan = lastRow.querySelector(".row-meal").value || mealPlan;
+        roomCategory = lastRow.querySelector(".row-category").value || "";
+        singleCount = parseInt(lastRow.querySelector(".single-rooms").value || "0", 10);
+        singleRate = parseFloat(lastRow.querySelector(".single-rate").value || "0");
+        doubleCount = parseInt(lastRow.querySelector(".double-rooms").value || "0", 10);
+        doubleRate = parseFloat(lastRow.querySelector(".double-rate").value || "0");
+        tripleCount = parseInt(lastRow.querySelector(".triple-rooms").value || "0", 10);
+        tripleRate = parseFloat(lastRow.querySelector(".triple-rate").value || "0");
+      }
+
+      if (!fromDate) fromDate = document.getElementById("bkCheckIn").value || new Date().toISOString().split("T")[0];
+      if (!toDate) toDate = departureDate || new Date().toISOString().split("T")[0];
+      if (departureDate && toDate > departureDate) toDate = departureDate;
+      if (departureDate && fromDate > departureDate) fromDate = departureDate;
+
+      const d1 = new Date(fromDate);
+      const d2 = new Date(toDate);
+      let nights = Math.max(1, Math.round((d2 - d1) / 86400000));
+      if (isNaN(nights)) nights = 1;
+
+      const confDateVal = defConfDate || new Date().toISOString().split("T")[0];
+      const lockedClass = roomCategory ? "" : "rate-locked";
+      const readOnlyAttr = roomCategory ? "" : "readonly";
+
+      const row = document.createElement("tr");
+      row.className = "hotel-segment-row";
+      row.innerHTML = `
+        <td>
+          <select class="row-hotel" required style="min-width:200px; font-weight:600;">
+            ${vendorSelectOptions(defHotel)}
+          </select>
+        </td>
+        <td><input type="date" class="row-from" value="${fromDate}" max="${departureDate}" onchange="calcSegmentNights(this, 'from')" style="min-width:130px;"></td>
+        <td><input type="date" class="row-to" value="${toDate}" min="${fromDate}" max="${departureDate}" onchange="calcSegmentNights(this, 'to')" style="min-width:130px;"></td>
+        <td><input type="number" class="row-nights" value="${nights}" min="1" readonly style="border:none; background:transparent; text-align:center; font-weight:700; color:var(--blue); width:50px;"></td>
+        <td>
+          <select class="row-meal" style="min-width:70px;" onchange="validateBookingLive()">
+            <option value="BB" ${mealPlan==='BB'?'selected':''}>BB</option>
+            <option value="HB" ${mealPlan==='HB'?'selected':''}>HB</option>
+            <option value="FB" ${mealPlan==='FB'?'selected':''}>FB</option>
+            <option value="RO" ${mealPlan==='RO'?'selected':''}>RO</option>
+            <option value="AO" ${mealPlan==='AO'?'selected':''}>AO</option>
+          </select>
+        </td>
+        <td>
+          <select class="row-category" style="min-width:145px; font-weight:600;" onchange="onSegmentCategoryChange(this)">
+            ${roomCategorySelectOptions(roomCategory)}
+          </select>
+        </td>
+        <td><input type="text" inputmode="decimal" autocomplete="off" class="single-rooms" value="${singleCount}" oninput="calcHotelRowTotal(this); calcPaxCapacity(); validateBookingLive();" style="width:55px; text-align:center;"></td>
+        <td><input type="text" inputmode="decimal" autocomplete="off" class="single-rate ${lockedClass}" ${readOnlyAttr} value="${singleRate}" onfocus="guardRateInput(this)" oninput="calcHotelRowTotal(this); validateBookingLive();" style="width:80px;"></td>
+        <td><input type="text" inputmode="decimal" autocomplete="off" class="double-rooms" value="${doubleCount}" oninput="calcHotelRowTotal(this); calcPaxCapacity(); validateBookingLive();" style="width:55px; text-align:center;"></td>
+        <td><input type="text" inputmode="decimal" autocomplete="off" class="double-rate ${lockedClass}" ${readOnlyAttr} value="${doubleRate}" onfocus="guardRateInput(this)" oninput="calcHotelRowTotal(this); validateBookingLive();" style="width:80px;"></td>
+        <td><input type="text" inputmode="decimal" autocomplete="off" class="triple-rooms" value="${tripleCount}" oninput="calcHotelRowTotal(this); calcPaxCapacity(); validateBookingLive();" style="width:55px; text-align:center;"></td>
+        <td><input type="text" inputmode="decimal" autocomplete="off" class="triple-rate ${lockedClass}" ${readOnlyAttr} value="${tripleRate}" onfocus="guardRateInput(this)" oninput="calcHotelRowTotal(this); validateBookingLive();" style="width:80px;"></td>
+        <td><input type="text" inputmode="decimal" autocomplete="off" class="guide-rate ${lockedClass}" ${readOnlyAttr} value="${defGuide}" onfocus="guardRateInput(this)" oninput="calcHotelRowTotal(this)" style="width:80px;"></td>
+        <td><input type="number" class="row-total" value="0.00" step="0.01" readonly style="font-weight:700; color:var(--gold); border:none; background:transparent; width:95px;"></td>
+        <td><input type="text" class="row-confirmed-by" value="${escapeHtml(toUpper(defConfBy))}" placeholder="ENTER NAME" autocomplete="off" style="min-width:140px;"></td>
+        <td><input type="text" class="row-confirmed-to" value="${escapeHtml(toUpper(defConfTo))}" placeholder="RESERVATIONS DESK" autocomplete="off" style="min-width:140px;"></td>
+        <td><input type="date" class="row-confirmed-date" value="${confDateVal}" style="min-width:120px;"></td>
+        <td><button type="button" style="color:var(--red); background:none; border:none; font-size:16px; cursor:pointer;" onclick="removeHotelSegmentRow(this)">✕</button></td>
+      `;
+
+      const remarkRow = document.createElement("tr");
+      remarkRow.className = "hotel-remark-row";
+      remarkRow.style.background = "rgba(0, 180, 216, 0.03)";
+      remarkRow.innerHTML = `
+        <td colspan="18" style="padding: 6px 10px 10px 10px; border-bottom: 2px solid var(--border);">
+          <div style="display:flex; align-items:center; gap:10px; max-width: 900px;">
+            <span style="font-size:10px; font-weight:700; color:var(--blue); white-space:nowrap; letter-spacing:0.5px;">💬 HOTEL REMARK / COMMENT:</span>
+            <input type="text" class="row-remark" value="${escapeHtml(toUpper(defRemark))}" placeholder="ENTER REMARK / SPECIAL REQUEST FOR THIS HOTEL (DISPLAYED ON VOUCHER)..." autocomplete="off" style="flex:1; padding:6px 10px; font-size:12px;">
+          </div>
+        </td>
+      `;
+
+      tbody.appendChild(row);
+      tbody.appendChild(remarkRow);
+      calcHotelRowTotal(row.querySelector(".single-rooms"));
+      calcPaxCapacity();
+      checkDepartureMismatch();
+      updateAddHotelRowButton();
+      validateBookingLive();
+    }
+
+    function removeHotelSegmentRow(btn) {
+      const row = btn.closest("tr");
+      if (!row) return;
+      const next = row.nextElementSibling;
+      if (next && next.classList.contains("hotel-remark-row")) {
+        next.remove();
+      }
+      row.remove();
+      calcGrandTotal();
+      calcPaxCapacity();
+      updateAddHotelRowButton();
+      checkDepartureMismatch();
+      validateBookingLive();
+    }
+
+    function calcSegmentNights(el, changedField = "to") {
+      const row = el.closest("tr");
+      const fromInp = row.querySelector(".row-from");
+      const toInp = row.querySelector(".row-to");
+      const today = new Date().toISOString().split("T")[0];
+      const mainCheckIn = document.getElementById("bkCheckIn").value;
+      const mainCheckOut = document.getElementById("bkCheckOut").value;
+
+      if (el.value && el.value < today) {
+        if (!confirm(`⚠️ BACKDATING ALERT: SELECTED HOTEL DATE (${formatDateDDMMYYYY(el.value)}) IS IN THE PAST.\n\nDO YOU WANT TO OVERRIDE AND ALLOW THIS BACKDATED DATE?`)) {
+          el.value = today;
+        }
+      }
+
+      if (fromInp.value && mainCheckIn && fromInp.value < mainCheckIn) {
+        alert(`HOTEL SEGMENT 'FROM DATE' CANNOT BE EARLIER THAN MAIN ARRIVAL DATE (${formatDateDDMMYYYY(mainCheckIn)})!`);
+        fromInp.value = mainCheckIn;
+      }
+      if (fromInp.value && toInp.value && toInp.value < fromInp.value) {
+        alert("HOTEL SEGMENT 'TO DATE' CANNOT BE EARLIER THAN ITS 'FROM DATE'!");
+        toInp.value = fromInp.value;
+      }
+      if (toInp.value && mainCheckOut && toInp.value > mainCheckOut) {
+        alert(`HOTEL SEGMENT 'TO DATE' CANNOT BE LATER THAN MAIN DEPARTURE DATE (${formatDateDDMMYYYY(mainCheckOut)})!`);
+        toInp.value = mainCheckOut;
+      }
+      toInp.min = fromInp.value;
+
+      const d1 = new Date(fromInp.value);
+      const d2 = new Date(toInp.value);
+      let nights = Math.round((d2 - d1) / 86400000);
+      if (isNaN(nights) || nights <= 0) nights = 1;
+      row.querySelector(".row-nights").value = nights;
+
+      calcHotelRowTotal(el);
+
+      // Auto-update next hotel's From Date when this hotel's To Date changes
+      if (changedField === "to") {
+        let nextRow = row.nextElementSibling;
+        let prevToVal = toInp.value;
+        while (nextRow) {
+          if (nextRow.classList.contains("hotel-segment-row")) {
+            const nextFrom = nextRow.querySelector(".row-from");
+            const nextTo = nextRow.querySelector(".row-to");
+            if (nextFrom && prevToVal) {
+              nextFrom.value = prevToVal;
+              if (nextTo.value < prevToVal) nextTo.value = prevToVal;
+              nextTo.min = prevToVal;
+              const nd1 = new Date(nextFrom.value);
+              const nd2 = new Date(nextTo.value);
+              let nn = Math.round((nd2 - nd1) / 86400000);
+              if (isNaN(nn) || nn <= 0) nn = 1;
+              nextRow.querySelector(".row-nights").value = nn;
+              calcHotelRowTotal(nextFrom);
+              prevToVal = nextTo.value;
+            }
+          }
+          nextRow = nextRow.nextElementSibling;
+        }
+      }
+
+      updateAddHotelRowButton();
+      checkDepartureMismatch();
+      validateBookingLive();
+    }
+
+    function checkDepartureMismatch() {
+      const mainCheckOut = document.getElementById("bkCheckOut").value;
+      const lastRow = document.querySelector("#hotelSubFormBody tr.hotel-segment-row:last-child");
+      const box = document.getElementById("departureMismatchBox");
+      const txt = document.getElementById("departureMismatchText");
+      if (!box || !lastRow || !mainCheckOut) {
+        if (box) box.style.display = "none";
+        return false;
+      }
+      const lastTo = lastRow.querySelector(".row-to").value;
+      if (lastTo && lastTo < mainCheckOut) {
+        box.style.display = "block";
+        txt.innerText = `LAST HOTEL DEPARTURE IS ${formatDateDDMMYYYY(lastTo)}, BUT CLIENT OVERALL DEPARTURE IS ${formatDateDDMMYYYY(mainCheckOut)}. PLEASE ADD A COMMENT EXPLAINING THIS GAP OR EXTEND HOTEL DATES.`;
+        return true;
+      } else {
+        box.style.display = "none";
+        return false;
+      }
+    }
+
+    function updateAddHotelRowButton() {
+      const button = document.getElementById("addHotelSegmentBtn");
+      if (!button) return;
+      button.disabled = false;
+      button.title = "ADD ANOTHER HOTEL SEGMENT ROW";
+    }
+
+    function calcHotelRowTotal(el) {
+      const row = el.closest("tr");
+      const nights = parseInt(row.querySelector(".row-nights").value || "1", 10);
+      const sNum = parseInt(row.querySelector(".single-rooms").value || "0", 10);
+      const sRate = parseFloat(row.querySelector(".single-rate").value || "0");
+      const dNum = parseInt(row.querySelector(".double-rooms").value || "0", 10);
+      const dRate = parseFloat(row.querySelector(".double-rate").value || "0");
+      const tNum = parseInt(row.querySelector(".triple-rooms").value || "0", 10);
+      const tRate = parseFloat(row.querySelector(".triple-rate").value || "0");
+      const gAccom = parseFloat(row.querySelector(".guide-rate").value || "0");
+
+      const oneNightCost = (sNum * sRate) + (dNum * dRate) + (tNum * tRate) + gAccom;
+      const totalCost = oneNightCost * nights;
+
+      row.querySelector(".row-total").value = totalCost.toFixed(2);
+      calcGrandTotal();
+    }
+
+    function calcGrandTotal() {
+      let sum = 0;
+      document.querySelectorAll("#hotelSubFormBody .row-total").forEach(inp => {
+        sum += parseFloat(inp.value || "0");
+      });
+      document.getElementById("bkGrandTotal").value = sum.toFixed(2);
+    }
+
+    function validateBookingLive() {
+      const errors = [];
+      const pax = parseInt(document.getElementById("bkPax").value || "0", 10);
+      const guideInput = document.getElementById("bkGuide");
+      const reqTag = document.getElementById("guideReqTag");
+
+      if (pax > 7) {
+        reqTag.style.display = "inline";
+        if (!guideInput.value.trim()) {
+          guideInput.style.borderColor = "var(--red)";
+          errors.push("TOUR GUIDE IS REQUIRED WHEN PAX > 7.");
+        } else {
+          guideInput.style.borderColor = "var(--border)";
+        }
+      } else {
+        reqTag.style.display = "none";
+        guideInput.style.borderColor = "var(--border)";
+      }
+
+      const vType = document.getElementById("bkVehicleType").value || "CAR";
+      const vCount = Math.max(1, parseInt(document.getElementById("bkVehicleCount").value || "1", 10));
+      const vSpec = VEHICLE_SPECS.find(v => v.type === vType) || VEHICLE_SPECS[0];
+      if ((vSpec.maxPax * vCount) < pax) {
+        errors.push(`VEHICLE CAPACITY (${vSpec.maxPax * vCount} SEATS) IS LESS THAN PAX (${pax}).`);
+      }
+
+      const rows = Array.from(document.querySelectorAll("#hotelSubFormBody tr.hotel-segment-row"));
+      if (rows.length === 0) {
+        errors.push("AT LEAST ONE HOTEL SEGMENT IS REQUIRED.");
+      }
+      rows.forEach((row, i) => {
+        const s = parseInt(row.querySelector(".single-rooms").value || "0", 10);
+        const d = parseInt(row.querySelector(".double-rooms").value || "0", 10);
+        const t = parseInt(row.querySelector(".triple-rooms").value || "0", 10);
+        const seats = (s * 1) + (d * 2) + (t * 3);
+        if (seats !== pax) {
+          errors.push(`HOTEL #${i + 1}: ROOM CAPACITY (${seats} SEATS) DOES NOT MATCH PAX (${pax}).`);
+        }
+        const cat = row.querySelector(".row-category").value;
+        const hasRate = (parseFloat(row.querySelector(".single-rate").value || "0") > 0) ||
+                        (parseFloat(row.querySelector(".double-rate").value || "0") > 0) ||
+                        (parseFloat(row.querySelector(".triple-rate").value || "0") > 0);
+        if ((seats > 0 || hasRate) && !cat) {
+          errors.push(`HOTEL #${i + 1}: ROOM CATEGORY IS REQUIRED BEFORE ENTERING RATES.`);
+        }
+      });
+
+      const alertBox = document.getElementById("bookingAlertBox");
+      if (errors.length > 0) {
+        alertBox.style.display = "block";
+        alertBox.innerHTML = "❌ PLEASE FIX THESE ERRORS BEFORE SAVING / GENERATING VOUCHER:<br>• " + errors.join("<br>• ");
+      } else {
+        alertBox.style.display = "none";
+        alertBox.innerHTML = "";
+      }
+      return errors;
+    }
+
+    async function saveBookingSubmit(e) {
+      e.preventDefault();
+      const errors = validateBookingLive();
+      if (errors.length > 0) {
+        alert("❌ CANNOT SAVE BOOKING DUE TO ERRORS:\n\n• " + errors.join("\n• "));
+        return;
+      }
+
+      const hasMismatch = checkDepartureMismatch();
+      const mismatchComment = toUpper(document.getElementById("bkDepartureMismatchComment").value);
+      if (hasMismatch && !mismatchComment) {
+        alert("⚠️ HOTEL DEPARTURE DOES NOT REACH CLIENT'S OVERALL DEPARTURE DATE.\n\nPLEASE ENTER A DEPARTURE MISMATCH COMMENT BEFORE SAVING.");
+        document.getElementById("bkDepartureMismatchComment").focus();
+        return;
+      }
+
+      const pax = parseInt(document.getElementById("bkPax").value || "0", 10);
+      const adults = parseInt(document.getElementById("bkAdults").value || pax, 10);
+      const children = parseInt(document.getElementById("bkChildren").value || "0", 10);
+      const guide = toUpper(document.getElementById("bkGuide").value);
+      const jobNum = toUpper(document.getElementById("bkJobNumber").value);
+      const clientName = toUpper(document.getElementById("bkClientName").value);
+      const jobMarket = toUpper(document.getElementById("bkJobMarket").value);
+      const agentName = toUpper(document.getElementById("bkAgentName").value);
+      const vehicleType = toUpper(document.getElementById("bkVehicleType").value);
+      const vehicleCount = Math.max(1, parseInt(document.getElementById("bkVehicleCount").value || "1", 10));
+
+      const segmentRows = Array.from(document.querySelectorAll("#hotelSubFormBody tr.hotel-segment-row"));
+      const newBookingRecords = segmentRows.map(row => {
+        const remarkRowEl = row.nextElementSibling && row.nextElementSibling.classList.contains("hotel-remark-row")
+          ? row.nextElementSibling.querySelector(".row-remark")
+          : row.querySelector(".row-remark");
+        return {
+        Job_Number: jobNum,
+        Customer_Name: clientName,
+        Job_Market: jobMarket,
+        Agent_Name: agentName,
+        Pax: pax,
+        Adults: adults,
+        Children: children,
+        Tour_Guide: guide,
+        Vehicle_Type: vehicleType,
+        Vehicle_Count: vehicleCount,
+        Hotel_Name: toUpper(row.querySelector(".row-hotel").value),
+        From_Date: row.querySelector(".row-from").value,
+        To_Date: row.querySelector(".row-to").value,
+        Check_in: row.querySelector(".row-from").value,
+        Check_out: row.querySelector(".row-to").value,
+        No_Of_Nights: parseInt(row.querySelector(".row-nights").value || "1", 10),
+        Meal_Plan: toUpper(row.querySelector(".row-meal").value),
+        Room_Category: toUpper(row.querySelector(".row-category").value),
+        Single_No_Rooms: parseInt(row.querySelector(".single-rooms").value || "0", 10),
+        Single_Rate: parseFloat(row.querySelector(".single-rate").value || "0"),
+        Double_Twin_No_Rooms: parseInt(row.querySelector(".double-rooms").value || "0", 10),
+        Double_Twin_Rate: parseFloat(row.querySelector(".double-rate").value || "0"),
+        Triple_No_Rooms: parseInt(row.querySelector(".triple-rooms").value || "0", 10),
+        Triple_Rate: parseFloat(row.querySelector(".triple-rate").value || "0"),
+        Guide_Accom: parseFloat(row.querySelector(".guide-rate").value || "0"),
+        Hotel_Total: parseFloat(row.querySelector(".row-total").value || "0"),
+        Confirmed_by_whom: toUpper(row.querySelector(".row-confirmed-by").value),
+        Confirmed_to_whom: toUpper(row.querySelector(".row-confirmed-to").value),
+        Confirmed_Date: row.querySelector(".row-confirmed-date").value,
+        Remark: toUpper(remarkRowEl ? remarkRowEl.value : ""),
+        Departure_Mismatch_Comment: mismatchComment
+      };
+      });
+
+      const editIdxStr = document.getElementById("bkEditIndices").value;
+      if (editIdxStr !== "") {
+        const editIdx = parseInt(editIdxStr, 10);
+        mockGridData.splice(editIdx, 1, ...newBookingRecords);
+      } else {
+        mockGridData.unshift(...newBookingRecords);
+      }
+
+      loadGridTable();
+      closeBookingModal();
+
+      // Also save into Zoho Books Custom Module: cm_hotel_booking_entry
+      let zohoSavedMsg = "";
+      try {
+        const zRes = await fetch("/.netlify/functions/hotelBookings", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ rows: newBookingRecords })
+        });
+        const zData = await zRes.json();
+        if (zData && zData.code === 0) {
+          zohoSavedMsg = "\n✅ SYNCED TO ZOHO BOOKS (HOTEL BOOKING ENTRY)!";
+        } else {
+          zohoSavedMsg = `\n⚠️ ZOHO SYNC NOTE: ${zData.message || "SAVED LOCALLY"}`;
+        }
+      } catch (err) {
+        zohoSavedMsg = "\n⚠️ SAVED LOCALLY (ZOHO SYNC SKIPPED).";
+      }
+
+      alert("✅ HOTEL BOOKING ENTRY SAVED SUCCESSFULLY!" + zohoSavedMsg);
+    }
+
+    /* RESERVATION VOUCHER PREVIEW & EMAIL */
+    function buildRoomLinesFromGridRow(row) {
+      if (!row) return [];
+      const roomLines = [];
+      const nights = parseInt(row.No_Of_Nights || 1, 10);
+      const cat = toUpper(row.Room_Category || "DELUXE");
+      const meal = toUpper(row.Meal_Plan || "HB");
+      const ci = formatDateDDMMYYYY(row.From_Date);
+      const co = formatDateDDMMYYYY(row.To_Date);
+
+      if ((row.Single_No_Rooms || 0) > 0) {
+        const qty = row.Single_No_Rooms * nights;
+        const amt = qty * (row.Single_Rate || 0);
+        roomLines.push({
+          title: `${row.Single_No_Rooms} SGL ROOM @ ${Number(row.Single_Rate || 0).toFixed(0)} USD (${cat})`,
+          desc: `SINGLE ROOM | CATEGORY: ${cat} | CHECK-IN: ${ci} TO ${co} (${row.Single_No_Rooms} ROOMS × ${nights} NIGHTS) | MEAL PLAN: ${meal}`,
+          qty: row.Single_No_Rooms,
+          rate: Number(row.Single_Rate || 0).toFixed(2),
+          amount: amt.toFixed(2)
+        });
+      }
+      if ((row.Double_Twin_No_Rooms || 0) > 0) {
+        const qty = row.Double_Twin_No_Rooms * nights;
+        const amt = qty * (row.Double_Twin_Rate || 0);
+        roomLines.push({
+          title: `${row.Double_Twin_No_Rooms} DBL ROOM @ ${Number(row.Double_Twin_Rate || 0).toFixed(0)} USD (${cat})`,
+          desc: `DOUBLE/TWIN ROOM | CATEGORY: ${cat} | CHECK-IN: ${ci} TO ${co} (${row.Double_Twin_No_Rooms} ROOMS × ${nights} NIGHTS) | MEAL PLAN: ${meal}`,
+          qty: row.Double_Twin_No_Rooms,
+          rate: Number(row.Double_Twin_Rate || 0).toFixed(2),
+          amount: amt.toFixed(2)
+        });
+      }
+      if ((row.Triple_No_Rooms || 0) > 0) {
+        const qty = row.Triple_No_Rooms * nights;
+        const amt = qty * (row.Triple_Rate || 0);
+        roomLines.push({
+          title: `${row.Triple_No_Rooms} TRP ROOM @ ${Number(row.Triple_Rate || 0).toFixed(0)} USD (${cat})`,
+          desc: `TRIPLE ROOM | CATEGORY: ${cat} | CHECK-IN: ${ci} TO ${co} (${row.Triple_No_Rooms} ROOMS × ${nights} NIGHTS) | MEAL PLAN: ${meal}`,
+          qty: row.Triple_No_Rooms,
+          rate: Number(row.Triple_Rate || 0).toFixed(2),
+          amount: amt.toFixed(2)
+        });
+      }
+      return roomLines;
+    }
+
+    function previewBookingVoucher(idx) {
+      const row = mockGridData[idx];
+      if (!row) return;
+      const errors = validateGridRow(row);
+      if (errors.length > 0) {
+        alert("❌ CANNOT GENERATE VOUCHER DUE TO ERRORS:\n\n• " + errors.join("\n• "));
+        return;
+      }
+
+      const vendor = vendorOptions.find(v => toUpper(v.name) === toUpper(row.Hotel_Name));
+      const roomLines = buildRoomLinesFromGridRow(row);
+      const nights = parseInt(row.No_Of_Nights || 1, 10);
+      const meal = toUpper(row.Meal_Plan || "HB");
+      const ci = formatDateDDMMYYYY(row.From_Date);
+      const co = formatDateDDMMYYYY(row.To_Date);
+
+      const matchedPO = currentPOs.find(p => toUpper(p.reference_number) === toUpper(row.Job_Number) && toUpper(p.vendor_name) === toUpper(row.Hotel_Name));
+
+      renderVoucherHTML({
+        poId: matchedPO ? matchedPO.purchaseorder_id : "",
+        poNumber: matchedPO ? matchedPO.purchaseorder_number : `DRAFT-${row.Job_Number}`,
+        jobNumber: row.Job_Number,
+        voucherDate: formatDateDDMMYYYY(new Date().toISOString().split("T")[0]),
+        hotelName: toUpper(row.Hotel_Name),
+        hotelEmail: vendor ? vendor.email : "",
+        jobMarket: toUpper(row.Job_Market || "UK"),
+        guestName: toUpper(row.Customer_Name),
+        checkIn: ci,
+        checkOut: co,
+        nights: nights,
+        pax: row.Pax || 2,
+        adults: row.Adults ?? (row.Pax || 2),
+        children: row.Children ?? 0,
+        roomLines: roomLines,
+        guideAccom: Number(row.Guide_Accom || 0).toFixed(2),
+        guideMeal: (row.Guide_Accom || 0) > 0 ? meal : "N/A",
+        subTotal: Number(row.Hotel_Total || 0).toFixed(2),
+        remark: [toUpper(row.Remark), toUpper(row.Departure_Mismatch_Comment)].filter(Boolean).join(" | "),
+        confirmedBy: toUpper(row.Confirmed_by_whom || "SYSTEM USER"),
+        confirmedTo: toUpper(row.Confirmed_to_whom || "RESERVATIONS DESK"),
+        confirmedDate: formatDateDDMMYYYY(row.Confirmed_Date || new Date().toISOString().split("T")[0]),
+        guideName: toUpper(row.Tour_Guide || "N/A"),
+        vehicle: `${toUpper(row.Vehicle_Type || "CAR")} ×${row.Vehicle_Count || 1}`,
+        mealPlan: meal
+      });
+    }
+
+    function previewPOVoucher(poId) {
+      const po = currentPOs.find(p => p.purchaseorder_id === poId);
+      if (!po) return;
+      const matchedRow =
+        mockGridData.find(r => toUpper(r.Job_Number) === toUpper(po.reference_number) && toUpper(r.Hotel_Name) === toUpper(po.vendor_name)) ||
+        mockGridData.find(r => toUpper(r.Job_Number) === toUpper(po.reference_number));
+
+      let roomLines = (po.line_items && po.line_items.length > 0)
+        ? po.line_items.map(item => ({
+            title: toUpper(item.name || "ROOM BOOKING"),
+            desc: toUpper(item.description || item.name || ""),
+            qty: item.quantity || 1,
+            rate: Number(item.rate || 0).toFixed(2),
+            amount: Number((item.quantity || 1) * (item.rate || 0)).toFixed(2)
+          }))
+        : buildRoomLinesFromGridRow(matchedRow);
+
+      if (roomLines.length === 0 && Number(po.total || 0) > 0) {
+        roomLines = [{
+          title: `HOTEL RESERVATION — ${toUpper(po.vendor_name || "")}`,
+          desc: `JOB ${toUpper(po.reference_number || "—")} | CHECK-IN: ${formatDateDDMMYYYY(po.date)}`,
+          qty: 1,
+          rate: Number(po.total || 0).toFixed(2),
+          amount: Number(po.total || 0).toFixed(2)
+        }];
+      }
+
+      renderVoucherHTML({
+        poId: po.purchaseorder_id,
+        poNumber: toUpper(po.purchaseorder_number || "DRAFT"),
+        jobNumber: toUpper(po.reference_number || "—"),
+        voucherDate: formatDateDDMMYYYY(po.date),
+        hotelName: toUpper(po.vendor_name || ""),
+        hotelEmail: po.vendor_email || "",
+        jobMarket: matchedRow ? toUpper(matchedRow.Job_Market || "UK") : "UK",
+        guestName: matchedRow ? toUpper(matchedRow.Customer_Name || "") : "—",
+        checkIn: matchedRow ? formatDateDDMMYYYY(matchedRow.From_Date) : formatDateDDMMYYYY(po.date),
+        checkOut: matchedRow ? formatDateDDMMYYYY(matchedRow.To_Date) : formatDateDDMMYYYY(po.delivery_date || po.date),
+        nights: matchedRow ? (matchedRow.No_Of_Nights || 1) : "—",
+        pax: matchedRow ? (matchedRow.Pax || "—") : "—",
+        adults: matchedRow ? (matchedRow.Adults ?? matchedRow.Pax ?? "—") : "—",
+        children: matchedRow ? (matchedRow.Children ?? 0) : 0,
+        roomLines: roomLines,
+        guideAccom: matchedRow ? Number(matchedRow.Guide_Accom || 0).toFixed(2) : "0.00",
+        guideMeal: "N/A",
+        subTotal: Number(po.total || 0).toFixed(2),
+        remark: toUpper(matchedRow ? matchedRow.Remark : (po.notes || "")),
+        confirmedBy: matchedRow ? toUpper(matchedRow.Confirmed_by_whom || "SYSTEM USER") : "SYSTEM USER",
+        confirmedTo: matchedRow ? toUpper(matchedRow.Confirmed_to_whom || "RESERVATIONS DESK") : "RESERVATIONS DESK",
+        confirmedDate: formatDateDDMMYYYY(matchedRow ? matchedRow.Confirmed_Date : po.date),
+        guideName: matchedRow ? toUpper(matchedRow.Tour_Guide || "N/A") : "N/A",
+        vehicle: matchedRow ? `${toUpper(matchedRow.Vehicle_Type || "CAR")} ×${matchedRow.Vehicle_Count || 1}` : "CAR ×1",
+        mealPlan: matchedRow ? toUpper(matchedRow.Meal_Plan || "HB") : "HB"
+      });
+    }
+
+    function renderVoucherHTML(v) {
+      currentVoucherContext = v;
+      document.getElementById("voucherModalTitle").innerText = `RESERVATION VOUCHER — ${v.poNumber} (${v.hotelName})`;
+
+      const rowsHtml = v.roomLines.map(line => `
+        <tr>
+          <td>
+            <strong>${escapeHtml(line.title)}</strong><br>
+            <span style="font-size:10.5px; color:#374151;">${escapeHtml(line.desc)}</span>
+          </td>
+          <td style="text-align:center;">${escapeHtml(line.qty)}</td>
+          <td style="text-align:right;">${escapeHtml(line.rate)}</td>
+          <td style="text-align:right;"><strong>${escapeHtml(line.amount)}</strong></td>
+        </tr>
+      `).join("");
+
+      const billingSummary = v.roomLines.map(l => l.title).join(" | ");
+
+      document.getElementById("voucherPrintArea").innerHTML = `
+        <div class="voucher-paper">
+          <div class="voucher-header">
+            <div>
+              <div class="voucher-brand-name">/// PW<span style="font-weight:700;">Holdings</span></div>
+              <div style="font-size:9px; color:#1e2a78; font-weight:600;">Smart Software. Expert Training. Reliable Support.</div>
+              <div style="font-size:10px; color:#1e2a78; font-weight:700;">www.pwh.lk</div>
+            </div>
+            <div class="voucher-title">RESERVATION<br>VOUCHER</div>
+            <div class="voucher-company-addr">
+              7/1, Edmond Residencies<br>
+              291/15, Edward Avenue<br>
+              Off Havelock Road, Colombo 06,<br>
+              Sri Lanka.<br>
+              <strong>Company No:- PV 00227236</strong>
+            </div>
+          </div>
+
+          <div class="voucher-meta-bar">
+            <div>Job No :- ${escapeHtml(v.jobNumber)}</div>
+            <div>PO No :- ${escapeHtml(v.poNumber)}</div>
+            <div>Date :- ${escapeHtml(v.voucherDate)}</div>
+          </div>
+
+          <div class="voucher-info-grid">
+            <div class="voucher-info-row"><span class="voucher-info-label">To :-</span><span><strong>${escapeHtml(v.hotelName)}</strong></span></div>
+            <div class="voucher-info-row"><span class="voucher-info-label">Job Market :-</span><span><strong>${escapeHtml(v.jobMarket)}</strong></span></div>
+            <div class="voucher-info-row" style="grid-column: span 2;"><span class="voucher-info-label">Name of Guest :-</span><span><strong>${escapeHtml(v.guestName)}</strong></span></div>
+            <div class="voucher-info-row"><span class="voucher-info-label">Check In :-</span><span><strong>${escapeHtml(v.checkIn)}</strong></span></div>
+            <div class="voucher-info-row"><span class="voucher-info-label">Early Check In :-</span><span><span class="voucher-checkbox"></span></span></div>
+            <div class="voucher-info-row"><span class="voucher-info-label">Check Out :-</span><span><strong>${escapeHtml(v.checkOut)}</strong></span></div>
+            <div class="voucher-info-row"><span class="voucher-info-label">Late Check Out :-</span><span><span class="voucher-checkbox"></span></span></div>
+            <div class="voucher-info-row"><span class="voucher-info-label">Number of Nights :-</span><span><strong>${escapeHtml(v.nights)}</strong></span></div>
+            <div class="voucher-info-row"><span class="voucher-info-label">Number of Pax :-</span><span><strong>${escapeHtml(v.pax)}</strong> &nbsp;|&nbsp; Adults :- <strong>${escapeHtml(v.adults)}</strong> &nbsp;|&nbsp; Children :- <strong>${escapeHtml(v.children)}</strong></span></div>
+          </div>
+
+          <table class="voucher-table">
+            <thead>
+              <tr>
+                <th>Item &amp; Description (Dates / Meal Plan / Room Cat)</th>
+                <th style="width:85px;">Qty / Rooms</th>
+                <th style="width:90px;">Rate (USD)</th>
+                <th style="width:100px;">Amount (USD)</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${rowsHtml || `<tr><td colspan="4" style="text-align:center;">NO ROOM LINES</td></tr>`}
+            </tbody>
+          </table>
+
+          <div class="voucher-mid-grid">
+            <div class="voucher-charges-list">
+              <div class="voucher-charge-item"><span>All charges to NextStep Journey (Pvt) Ltd as booked above</span><span class="voucher-checkbox">✓</span></div>
+              <div class="voucher-charge-item"><span>All extras Direct by client/Group</span><span class="voucher-checkbox"></span></div>
+              <div class="voucher-charge-item"><span>All charges Direct by client/Group</span><span class="voucher-checkbox"></span></div>
+              <div class="voucher-charge-item"><span>All charges except IDD &amp; Liquor to NSJ</span><span class="voucher-checkbox"></span></div>
+            </div>
+            <div>
+              <table class="voucher-guide-box">
+                <thead>
+                  <tr><th colspan="2">Guide Accommodation</th></tr>
+                  <tr><th>Meal Plan</th><th>Room / Rate</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>${escapeHtml(v.guideMeal)}</td><td>${escapeHtml(v.guideAccom)}</td></tr>
+                </tbody>
+              </table>
+              <table class="voucher-totals-box">
+                <tr><td><strong>Sub Total</strong></td><td style="text-align:right;"><strong>USD ${escapeHtml(v.subTotal)}</strong></td></tr>
+                <tr><td><strong>Total</strong></td><td style="text-align:right;"><strong>USD ${escapeHtml(v.subTotal)}</strong></td></tr>
+              </table>
+            </div>
+          </div>
+
+          <!-- REMARKS MOVED ABOVE BILLING INSTRUCTIONS WITH MORE SPACE -->
+          <div class="voucher-remarks-box">
+            <strong>Remarks :-</strong><br>
+            <div style="margin-top:4px; font-weight:600; min-height:24px;">${escapeHtml(v.remark || "NONE")}</div>
+            <div style="margin-top:6px; font-size:10.5px;">
+              Please confirm the booking by return email. Please share the proforma invoice with us minimum two weeks prior to the check-in date to ensure timely payments.
+            </div>
+          </div>
+
+          <div class="voucher-billing-box">
+            <div><strong>Billing Instructions :-</strong> ${escapeHtml(billingSummary)} ON ${escapeHtml(v.mealPlan)} BASIS</div>
+            <div style="margin-top:4px; font-size:11px;">
+              Confirmed by: <strong>${escapeHtml(v.confirmedBy)}</strong> &nbsp;|&nbsp;
+              Confirmed to: <strong>${escapeHtml(v.confirmedTo)}</strong> &nbsp;|&nbsp;
+              Confirmed Date: <strong>${escapeHtml(v.confirmedDate)}</strong>
+            </div>
+            <div style="margin-top:3px; font-size:11px;">
+              Booking Remarks: <strong>PAX: ${escapeHtml(v.pax)} | GUIDE: ${escapeHtml(v.guideName)} | MARKET: ${escapeHtml(v.jobMarket)} | VEHICLE: ${escapeHtml(v.vehicle)}</strong>
+            </div>
+            <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; margin-top:8px; font-size:11px;">
+              <div><strong>Rates Confirmed by :-</strong> ${escapeHtml(v.confirmedBy)}</div>
+              <div><strong>To :-</strong> ${escapeHtml(v.confirmedTo)}</div>
+              <div><strong>On :-</strong> ${escapeHtml(v.confirmedDate)}</div>
+            </div>
+          </div>
+
+          <div class="voucher-footer">
+            <div>
+              <strong>PLEASE USE A TAX INVOICE TO</strong><br>
+              <strong>NextStep Journey (PVT) Ltd</strong><br>
+              <strong>103069351</strong><br>
+              Sri Lanka
+            </div>
+            <div style="text-align:right;">
+              <strong>Kavindu</strong><br>
+              Email :- Kavindu@nextstepjourney.com<br>
+              Contact No :- 078 165 3688
+            </div>
+          </div>
+        </div>
+      `;
+
+      document.getElementById("voucherModal").classList.add("active");
+    }
+
+    function closeVoucherModal() {
+      document.getElementById("voucherModal").classList.remove("active");
+    }
+
+    function emailCurrentVoucher() {
+      if (!currentVoucherContext) return;
+      const v = currentVoucherContext;
+      const subject = `RESERVATION VOUCHER ${v.poNumber} | ${v.hotelName} | JOB ${v.jobNumber}`;
+      const body = `DEAR RESERVATION TEAM,\n\nPLEASE FIND RESERVATION VOUCHER ${v.poNumber} FOR ${v.guestName} (${v.pax} PAX).\nCHECK IN: ${v.checkIn} | CHECK OUT: ${v.checkOut} (${v.nights} NIGHTS)\nREMARKS: ${v.remark || "NONE"}\n\nTHANK YOU,\nNEXTSTEP JOURNEY (PVT) LTD / PW HOLDINGS`;
+      openEmailModal(v.poId, v.poNumber, v.hotelEmail, subject, body);
+    }
+  </script>
+</body>
+
+</html>

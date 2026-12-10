@@ -1,0 +1,4 @@
+node_modules/
+.env
+netlify/functions/tokens.json
+.DS_Store

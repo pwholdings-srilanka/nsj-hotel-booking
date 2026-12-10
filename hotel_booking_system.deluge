@@ -1,0 +1,1014 @@
+/*
+ * Author       : pwholdings774
+ * Generated on : 14-Aug-2026 01:57:26
+ * Version      : 2.0
+ */
+ application "Hotel Booking & Purchase Order Management System"
+ {
+ 	date format = "dd-MMM-yyyy"
+ 	time zone = "Asia/Colombo"
+ 	time format = "24-hr"
+
+ 	forms
+	{
+		form Bookings
+		{
+			success message = "Data Added Successfully!"
+			Section1
+			(
+				type = section
+				displayname = "Section"
+	 			row = 1
+	 			column = 0   
+				width = medium
+			)
+			Job_Number
+			(
+    			type = text
+				displayname = "Job_Number:"
+	 			row = 1
+	 			column = 1   
+				width = medium
+			)
+			Section
+			(
+				type = section
+	 			row = 2
+	 			column = 0   
+				width = medium
+			)
+			Customer_Name
+			(
+				type = picklist
+				displayname = "Client Name"
+				maxchar = 100
+				values = {""}
+	 			row = 2
+	 			column = 1   
+				width = medium
+			)
+			Job_Market
+			(
+				type = picklist
+				displayname = "Job Market"
+				maxchar = 100
+				values = {"UK","TP"}
+	 			row = 2
+	 			column = 1   
+				width = medium
+			)
+			Agent_Name
+			(
+				type = picklist
+				displayname = "Agent Name"
+				maxchar = 100
+				values = {""}
+	 			row = 2
+	 			column = 1   
+				width = medium
+			)
+			Pax
+			(
+				type = number
+				displayname = "Pax:"
+	 			row = 2
+	 			column = 1   
+				width = medium
+			)
+			Guide
+			(
+    			type = text
+	 			row = 2
+	 			column = 1   
+				width = medium
+			)
+			Check_in
+			(
+    			type = date
+				displayname = "Arrival Date: "
+				alloweddays = 0,1,2,3,4,5,6
+	 			row = 2
+	 			column = 1   
+				width = medium
+			)
+			Check_out
+			(
+    			type = date
+				displayname = "Departure Date:"
+				alloweddays = 0,1,2,3,4,5,6
+	 			row = 2
+	 			column = 1   
+				width = medium
+			)
+			SubForm
+			(
+				type = grid
+				From
+				(
+    				type = date
+					displayname = "From:"
+					alloweddays = 0,1,2,3,4,5,6
+					width = small
+				)
+				To
+				(
+    				type = date
+					displayname = "To: "
+					alloweddays = 0,1,2,3,4,5,6
+					width = small
+				)
+				Hotels1
+				(
+					type = picklist
+					displayname = "Hotels:"
+					maxchar = 100
+					values = {""}
+					width = small
+				)
+				Location
+				(
+    				type = text
+					width = small
+				)
+				Room_Type
+				(
+					type = list	
+					displayname = "Room Type"
+					values = {"Single Room","Double Room","Triple Room"}
+					height = 60px
+					width = small
+				)
+				No_Of_Nights
+				(
+					type = number
+					displayname = "No Of Nights:"
+					maxchar = 4
+					width = small
+				)
+				Meal_Plan
+				(
+					type = picklist
+					displayname = "Meal Plan:"
+					maxchar = 100
+					values = {"BB","HB","FB","RO","AO"}
+					width = small
+				)
+				Single_No_Rooms
+				(
+					type = number
+					displayname = "Single No. Rooms: "
+					width = small
+				)
+				Single_Rate
+				(
+					displayname = "Single Rate:"
+					type = USD
+					format = commadotwestern
+					width = small
+				)
+				Double_Twin_No_Rooms
+				(
+					type = number
+					displayname = "Double/Twin No. Rooms:"
+					width = small
+				)
+				Double_Twin_Rate
+				(
+					displayname = "Double/Twin Rate:"
+					type = USD
+					format = commadotwestern
+					width = small
+				)
+				Triple_No_Rooms
+				(
+					type = number
+					displayname = "Triple No. Rooms: "
+					width = small
+				)
+				Triple_Rate
+				(
+					displayname = "Triple Rate:"
+					type = USD
+					format = commadotwestern
+					width = small
+				)
+				Guide_Accom
+				(
+					displayname = "Guide Accom:"
+					type = USD
+					format = commadotwestern
+					width = small
+				)
+				Hotel_Total
+				(
+					displayname = "Hotel Total USD"
+					type = USD
+					width = small
+				)
+				Confirmed_by_whom
+				(
+    				type = text
+					displayname = "Confirmed by whom"
+					width = small
+				)
+				Confirmed_to_whom
+				(
+    				type = text
+					displayname = "Confirmed to whom"
+					width = small
+				)
+				Confirmed_Date
+				(
+    				type = date
+					displayname = "Confirmed Date"
+					alloweddays = 0,1,2,3,4,5,6
+					width = small
+				)
+				Remark
+				(
+    				type = textarea
+					height = 100px
+					width = small
+				)
+	 			row = 3
+	 			column = 1   
+				width = medium
+			)
+			Total
+			(
+				type = section
+	 			row = 4
+	 			column = 0   
+				width = medium
+			)
+			Grand_Total
+			(
+				displayname = "Grand Total USD"
+				type = USD
+				format = commadotwestern
+	 			row = 4
+	 			column = 1   
+				width = medium
+			)
+	
+			actions
+			{
+				on add
+				{
+					submit
+					(
+   						type = submit
+   						displayname = "Submit"
+					)
+				}
+				on edit
+				{
+					update
+					(
+   						type = submit
+   						displayname = "Update"
+					)
+					cancel
+					(
+   						type = cancel
+   						displayname = "Cancel"
+					)
+				}
+			}
+		}
+		form Hotel_Booking_Grid_Data
+		{
+			displayname = "Hotel Booking Grid Data"
+			success message = "Data Added Successfully!"
+			Section
+			(
+				type = section
+	 			row = 1
+	 			column = 0   
+				width = medium
+			)
+			Job_Number
+			(
+    			type = text
+				displayname = "Job Number"
+	 			row = 1
+	 			column = 1   
+				width = medium
+			)
+			Customer_Name
+			(
+    			type = text
+				displayname = "Customer Name"
+	 			row = 1
+	 			column = 1   
+				width = medium
+			)
+			Job_Market
+			(
+    			type = text
+				displayname = "Job Market"
+	 			row = 1
+	 			column = 1   
+				width = medium
+			)
+			Agent_Name
+			(
+    			type = text
+				displayname = "Agent Name"
+	 			row = 1
+	 			column = 1   
+				width = medium
+			)
+			Client_Name
+			(
+    			type = text
+				displayname = "Client Name"
+	 			row = 1
+	 			column = 1   
+				width = medium
+			)
+			Arrival_Date
+			(
+    			type = date
+				displayname = "Arrival Date"
+				alloweddays = 0,1,2,3,4,5,6
+	 			row = 1
+	 			column = 1   
+				width = medium
+			)
+			Departure_Date
+			(
+    			type = date
+				displayname = "Departure Date"
+				alloweddays = 0,1,2,3,4,5,6
+	 			row = 1
+	 			column = 1   
+				width = medium
+			)
+			Pax
+			(
+				type = number
+	 			row = 1
+	 			column = 1   
+				width = medium
+			)
+			Guide
+			(
+    			type = text
+	 			row = 1
+	 			column = 1   
+				width = medium
+			)
+			From_Date
+			(
+    			type = date
+				displayname = "From Date"
+				alloweddays = 0,1,2,3,4,5,6
+	 			row = 1
+	 			column = 1   
+				width = medium
+			)
+			To_Date
+			(
+    			type = date
+				displayname = "To Date"
+				alloweddays = 0,1,2,3,4,5,6
+	 			row = 1
+	 			column = 1   
+				width = medium
+			)
+			Hotel_Name
+			(
+    			type = text
+				displayname = "Hotel Name"
+	 			row = 1
+	 			column = 1   
+				width = medium
+			)
+			Location
+			(
+    			type = text
+	 			row = 1
+	 			column = 1   
+				width = medium
+			)
+			Room_Type
+			(
+    			type = text
+				displayname = "Room Type"
+	 			row = 1
+	 			column = 1   
+				width = medium
+			)
+			No_Of_Nights
+			(
+				type = number
+				displayname = "No Of Nights"
+	 			row = 1
+	 			column = 1   
+				width = medium
+			)
+			Meal_Plan
+			(
+    			type = text
+				displayname = "Meal Plan"
+	 			row = 1
+	 			column = 1   
+				width = medium
+			)
+			Single_No_Rooms
+			(
+				type = number
+				displayname = "Single No Rooms"
+	 			row = 1
+	 			column = 1   
+				width = medium
+			)
+			Single_Rate
+			(
+				type = decimal
+				displayname = "Single Rate"
+	 			row = 1
+	 			column = 1   
+				width = medium
+			)
+			Double_Twin_No_Rooms
+			(
+				type = number
+				displayname = "Double/Twin No Rooms"
+	 			row = 1
+	 			column = 1   
+				width = medium
+			)
+			Double_Twin_Rate
+			(
+				type = decimal
+				displayname = "Double/Twin Rate"
+	 			row = 1
+	 			column = 1   
+				width = medium
+			)
+			Triple_No_Rooms
+			(
+				type = number
+				displayname = "Triple No Rooms"
+	 			row = 1
+	 			column = 1   
+				width = medium
+			)
+			Triple_Rate
+			(
+				type = decimal
+				displayname = "Triple Rate"
+	 			row = 1
+	 			column = 1   
+				width = medium
+			)
+			Guide_Accom
+			(
+    			type = text
+				displayname = "Guide Accom"
+	 			row = 1
+	 			column = 1   
+				width = medium
+			)
+			Hotel_Total
+			(
+				type = decimal
+				displayname = "Hotel Total"
+	 			row = 1
+	 			column = 1   
+				width = medium
+			)
+			Grand_Total
+			(
+				type = decimal
+				displayname = "Grand Total"
+	 			row = 1
+	 			column = 1   
+				width = medium
+			)
+			Confirmed_by_whom
+			(
+    			type = text
+				displayname = "Confirmed by whom"
+	 			row = 1
+	 			column = 1   
+				width = medium
+			)
+			Confirmed_to_whom
+			(
+    			type = text
+				displayname = "Confirmed to whom"
+	 			row = 1
+	 			column = 1   
+				width = medium
+			)
+			Confirmed_Date
+			(
+    			type = text
+				displayname = "Confirmed Date"
+	 			row = 1
+	 			column = 1   
+				width = medium
+			)
+			Remark
+			(
+    			type = text
+	 			row = 1
+	 			column = 1   
+				width = medium
+			)
+	
+			actions
+			{
+				on add
+				{
+					submit
+					(
+   						type = submit
+   						displayname = "Submit"
+					)
+				}
+				on edit
+				{
+					update
+					(
+   						type = submit
+   						displayname = "Update"
+					)
+					cancel
+					(
+   						type = cancel
+   						displayname = "Cancel"
+					)
+				}
+			}
+		}
+		form Hotel_Vouchers
+		{
+			displayname = "Hotel Vouchers"
+			success message = "Data Added Successfully!"
+			Section
+			(
+				type = section
+	 			row = 1
+	 			column = 0   
+				width = medium
+			)
+			Booking
+			(
+				type = picklist	
+				displayname = "Booking:"
+				values  = Bookings.ID
+    			displayformat = [Customer_Name + " - " + ID]
+				sortorder = ascending
+	 			row = 1
+	 			column = 1   
+				width = medium
+			)
+			Hotels1
+			(
+				type = checkboxes	
+				displayname = "Hotels:"
+				values  = Hotels.ID
+    			displayformat = [Hotel_Name]
+				searchable = true
+				sortorder = ascending
+	 			row = 1
+	 			column = 1   
+				width = medium
+			)
+			Voucher_PDF
+			(
+    			type = upload file
+				displayname = "Voucher_PDF:"
+    			file count = 10
+				browse = local_drive
+	 			row = 1
+	 			column = 1   
+				width = medium
+			)
+			Sent_Status
+			(
+				type = picklist
+				displayname = "Sent_Status:"
+				maxchar = 100
+				values = {"Yes","No"}
+	 			row = 1
+	 			column = 1   
+				width = medium
+			)
+			Created_Date
+			(
+    			type = datetime
+				displayname = "Created_Date:"
+				timedisplayoptions = "hh:mm:ss"
+				alloweddays = 0,1,2,3,4,5,6
+	 			row = 1
+	 			column = 1   
+				width = medium
+			)
+	
+			actions
+			{
+				on add
+				{
+					submit
+					(
+   						type = submit
+   						displayname = "Submit"
+					)
+				}
+				on edit
+				{
+					update
+					(
+   						type = submit
+   						displayname = "Update"
+					)
+					cancel
+					(
+   						type = cancel
+   						displayname = "Cancel"
+					)
+				}
+			}
+		}
+		form Hotels
+		{
+			success message = "Data Added Successfully!"
+			Section
+			(
+				type = section
+	 			row = 1
+	 			column = 0   
+				width = medium
+			)
+			Hotel_Name
+			(
+    			type = text
+				displayname = "Hotel_Name:"
+	 			row = 1
+	 			column = 1   
+				width = medium
+			)
+			Email1
+			(
+    			type = email
+				displayname = "Email:"
+				maxchar = 80
+	 			row = 1
+	 			column = 1   
+				width = medium
+				personal data = true
+			)
+			Address1
+			(
+    			type = address
+				displayname = "Address:"
+     			capture_coordinates = true
+     			adjust_using_map = false
+	 			row = 1
+	 			column = 1   
+				width = medium
+				personal data = true
+			)
+	
+			actions
+			{
+				on add
+				{
+					submit
+					(
+   						type = submit
+   						displayname = "Submit"
+					)
+				}
+				on edit
+				{
+					update
+					(
+   						type = submit
+   						displayname = "Update"
+					)
+					cancel
+					(
+   						type = cancel
+   						displayname = "Cancel"
+					)
+				}
+			}
+		}
+	}
+	reports
+	{
+		default list Hotels_Report
+		{
+			displayName = "Hotels Report"
+			show all rows from Hotels    
+			(
+				Hotel_Name as "Hotel_Name:"
+				Email1 as "Email:"
+				Address1 as "Address:"
+			)
+		}
+		default list Bookings_Report
+		{
+			displayName = "Bookings Report"
+			show all rows from Bookings    
+			(
+				Check_in as "Arrival Date: "
+				Check_out as "Departure Date:"
+				Pax as "Pax:"
+				Job_Market as "Job Market"
+				Customer_Name as "Client Name"
+				Job_Number as "Job_Number:"
+				Guide
+				Agent_Name as "Agent Name"
+				Grand_Total as "Grand Total USD"
+			)
+		}
+		list New_Hotel_Grid
+		{
+			displayName = "New Hotel Grid"
+			show all rows from Hotel_Booking_Grid_Data    
+			(
+				Job_Number as "Job Number"
+				Customer_Name as "Client Name"
+				Job_Market as "Job Market"
+				Arrival_Date as "Arrival Date"
+				Departure_Date as "Departure Date"
+				Pax
+				Guide
+				Hotel_Name as "Hotel Name"
+				From_Date as "From Date"
+				To_Date as "To Date"
+				No_Of_Nights as "No Of Nights"
+				Meal_Plan as "Meal Plan"
+				Single_No_Rooms as "Single No Rooms"
+				Single_Rate as "Single Rate"
+				Double_Twin_No_Rooms as "Double/Twin No Rooms"
+				Double_Twin_Rate as "Double/Twin Rate"
+				Triple_No_Rooms as "Triple No Rooms"
+				Triple_Rate as "Triple Rate"
+				Guide_Accom as "Guide Accom"
+				Hotel_Total as "Hotel Total"
+				Grand_Total as "Grand Total"
+				Agent_Name as "Agent Name"
+				Location
+				Room_Type as "Room Type"
+				Confirmed_by_whom as "Confirmed by whom"
+				Confirmed_to_whom as "Confirmed to whom"
+				Confirmed_Date as "Confirmed Date"
+				Remark
+			)
+			sort by
+			(
+				Job_Number ascending
+				From_Date ascending
+			)
+			custom actions
+			(
+				"Generate PO"
+				(
+	  			workflow = generate_hotel_po_bulk
+				show action in view header = true
+				execute action for collection of records
+				)
+			)
+		}
+	}
+
+	functions
+	{
+		Deluge
+		{
+			void generate_hotel_po_bulk(Hotel_Booking_Grid_Data selectedRows)
+			{
+				orgID = "918798701";
+				hotelList = List();
+				for each row in selectedRows
+				{
+					if(!hotelList.contains(row.Hotel_Name))
+					{
+						hotelList.add(row.Hotel_Name);
+					}
+				}
+				for each uniqueHotel in hotelList
+				{
+					currentVendorID = "";
+					hotelEmail = "";
+					searchResponse = zoho.books.getRecords("Contacts", orgID, "contact_name=" + uniqueHotel.replaceAll(" ", "%20"));
+					if(searchResponse.get("code") == 0 && searchResponse.get("contacts").size() > 0)
+					{
+						vendorInfo = searchResponse.get("contacts").get(0);
+						currentVendorID = vendorInfo.get("contact_id");
+						hotelEmail = vendorInfo.get("email");
+					}
+					else
+					{
+						vendorMap = Map();
+						vendorMap.put("contact_name", uniqueHotel);
+						vendorMap.put("contact_type", "vendor");
+						createVendorResponse = zoho.books.createRecord("Contacts", orgID, vendorMap);
+						if(createVendorResponse.get("code") == 0)
+						{
+							currentVendorID = createVendorResponse.get("contact").get("contact_id");
+							hotelEmail = createVendorResponse.get("contact").get("email");
+						}
+					}
+					info "Processing Hotel: " + uniqueHotel + " | Email: " + hotelEmail;
+					if(currentVendorID != "")
+					{
+						itemName = "Hotel Room Booking";
+						currentItemID = "";
+						itemSearch = zoho.books.getRecords("Items", orgID, "name=" + itemName.replaceAll(" ", "%20"));
+						if(itemSearch.get("code") == 0 && itemSearch.get("items").size() > 0)
+						{
+							currentItemID = itemSearch.get("items").get(0).get("item_id");
+						}
+						firstRow = null;
+						for each checkRow in selectedRows
+						{
+							if(checkRow.Hotel_Name == uniqueHotel)
+							{
+								firstRow = checkRow;
+								break;
+							}
+						}
+						poData = Map();
+						poData.put("date", firstRow.From_Date.toString("yyyy-MM-dd"));
+						poData.put("vendor_id", currentVendorID);
+						poData.put("send", true);
+						poData.put("ignore_digital_signature", true);
+						poData.put("reference_number", firstRow.Job_Number);
+						poData.put("notes", "Confirmed by whom: " + firstRow.Confirmed_by_whom + "\nConfirmed to whom: " + firstRow.Confirmed_to_whom + "\nConfirmed Date: " + firstRow.Confirmed_Date + "\nRemark: " + firstRow.Remark);
+						itemList = List();
+						for each row in selectedRows
+						{
+							if(row.Hotel_Name == uniqueHotel)
+							{
+								nights = ifnull(row.No_Of_Nights, 1);
+								if(nights <= 0)
+								{
+									nights = 1;
+								}
+								checkInStr = row.From_Date.toString("dd-MMM-yyyy");
+								checkOutStr = row.To_Date.toString("dd-MMM-yyyy");
+								mealPlanStr = ifnull(row.Meal_Plan, "N/A");
+								if(row.Single_No_Rooms > 0)
+								{
+									singleLine = Map();
+									if(currentItemID != "")
+									{
+										singleLine.put("item_id", currentItemID);
+									}
+									else
+									{
+										singleLine.put("name", itemName);
+									}
+									singleLine.put("description", "Single Room | Check-in: " + checkInStr + " to " + checkOutStr + " (" + row.Single_No_Rooms + " Rooms x " + nights + " Nights) | Meal Plan: " + mealPlanStr);
+									singleLine.put("quantity", row.Single_No_Rooms * nights);
+									singleLine.put("rate", row.Single_Rate);
+									itemList.add(singleLine);
+								}
+								if(row.Double_Twin_No_Rooms > 0)
+								{
+									doubleLine = Map();
+									if(currentItemID != "")
+									{
+										doubleLine.put("item_id", currentItemID);
+									}
+									else
+									{
+										doubleLine.put("name", itemName);
+									}
+									doubleLine.put("description", "Double/Twin Room | Check-in: " + checkInStr + " to " + checkOutStr + " (" + row.Double_Twin_No_Rooms + " Rooms x " + nights + " Nights) | Meal Plan: " + mealPlanStr);
+									doubleLine.put("quantity", row.Double_Twin_No_Rooms * nights);
+									doubleLine.put("rate", row.Double_Twin_Rate);
+									itemList.add(doubleLine);
+								}
+								if(row.Triple_No_Rooms > 0)
+								{
+									tripleLine = Map();
+									if(currentItemID != "")
+									{
+										tripleLine.put("item_id", currentItemID);
+									}
+									else
+									{
+										tripleLine.put("name", itemName);
+									}
+									tripleLine.put("description", "Triple Room | Check-in: " + checkInStr + " to " + checkOutStr + " (" + row.Triple_No_Rooms + " Rooms x " + nights + " Nights) | Meal Plan: " + mealPlanStr);
+									tripleLine.put("quantity", row.Triple_No_Rooms * nights);
+									tripleLine.put("rate", row.Triple_Rate);
+									itemList.add(tripleLine);
+								}
+								if(row.Guide_Accom != null && row.Guide_Accom != "" && row.Guide_Accom.toNumber() > 0)
+								{
+									guideLine = Map();
+									if(currentItemID != "")
+									{
+										guideLine.put("item_id", currentItemID);
+									}
+									else
+									{
+										guideLine.put("name", itemName);
+									}
+									guideLine.put("description", "Guide Accommodation | Check-in: " + checkInStr + " to " + checkOutStr + " (1 Room x " + nights + " Nights)");
+									guideLine.put("quantity", 1 * nights);
+									guideLine.put("rate", row.Guide_Accom.toNumber());
+									itemList.add(guideLine);
+								}
+							}
+						}
+						poData.put("line_items", itemList);
+						response = zoho.books.createRecord("PurchaseOrders", orgID, poData);
+						info "Books Response for " + uniqueHotel + ": " + response;
+						if(response.get("code") == 0 && hotelEmail != null && hotelEmail.trim() != "")
+						{
+							if(hotelEmail.contains("@"))
+							{
+								poDetails = response.get("purchaseorder");
+								poID = poDetails.get("purchaseorder_id");
+								poNumber = poDetails.get("purchaseorder_number");
+								jobNumber = firstRow.Job_Number;
+								emailList = List();
+								emailList.add(hotelEmail);
+								mailMap = Map();
+								mailMap.put("to_mail_ids", emailList);
+								mailMap.put("subject", "Purchase Order " + poNumber + " | " + uniqueHotel + " | Job Number: " + jobNumber);
+								messageBody = "Dear Reservation Team,<br><br>Please find the attached Purchase Order <b>" + poNumber + "</b> generated for the room booking under Job Number: <b>" + jobNumber + "</b>.<br><br>Kindly confirm the availability and secure the reservation.<br><br>Thank you,<br><b>P W Holdings</b>";
+								mailMap.put("body", messageBody);
+								headerMap = Map();
+								headerMap.put("Content-Type", "application/json");
+								emailResponse = invokeurl
+								[
+									url: "https://www.zohoapis.com/books/v3/purchaseorders/" + poID + "/email?organization_id=" + orgID
+									type: POST
+									body: mailMap.toString()
+									headers: headerMap
+									connection: "zoho_books_connection"
+								];
+								info "InvokeURL Email Response for " + uniqueHotel + ": " + emailResponse;
+							}
+						}
+					}
+				}
+			}
+
+			// CRUD operations for Purchase Orders
+			string create_purchase_order(string vendorID, string poDate, string referenceNo, list lineItemsList, string notes)
+			{
+				orgID = "918798701";
+				poMap = Map();
+				poMap.put("vendor_id", vendorID);
+				poMap.put("date", poDate);
+				poMap.put("reference_number", referenceNo);
+				poMap.put("notes", notes);
+				poMap.put("ignore_digital_signature", true);
+				poMap.put("line_items", lineItemsList);
+				res = zoho.books.createRecord("PurchaseOrders", orgID, poMap);
+				if(res.get("code") == 0)
+				{
+					return res.get("purchaseorder").get("purchaseorder_id");
+				}
+				return "ERROR: " + res.get("message");
+			}
+
+			map get_purchase_order_details(string poID)
+			{
+				orgID = "918798701";
+				res = zoho.books.getRecordsByID("PurchaseOrders", orgID, poID);
+				if(res.get("code") == 0)
+				{
+					return res.get("purchaseorder");
+				}
+				return Map();
+			}
+
+			string update_purchase_order(string poID, map updateDataMap)
+			{
+				orgID = "918798701";
+				res = zoho.books.updateRecord("PurchaseOrders", orgID, poID, updateDataMap);
+				if(res.get("code") == 0)
+				{
+					return "SUCCESS";
+				}
+				return "ERROR: " + res.get("message");
+			}
+
+			string delete_purchase_order(string poID)
+			{
+				orgID = "918798701";
+				deleteRes = zoho.books.deleteRecord("PurchaseOrders", orgID, poID);
+				if(deleteRes.get("code") == 0)
+				{
+					return "SUCCESS";
+				}
+				return "ERROR: " + deleteRes.get("message");
+			}
+		}
+	}
+}
